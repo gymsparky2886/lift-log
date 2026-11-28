@@ -1944,7 +1944,7 @@ body::before,.hero2::after{display:none !important;background:none !important}
 (function(){
 'use strict';
 try{history.scrollRestoration='manual'}catch(e){}
-const APP_VERSION=97, KG_LB=2.20462, SDK='https://www.gstatic.com/firebasejs/10.14.1/';
+const APP_VERSION=98, KG_LB=2.20462, SDK='https://www.gstatic.com/firebasejs/10.14.1/';
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], ORDER=[1,2,3,4,5,6,0];
 const MGROUPS=[['Upper body',['Neck','Traps','Upper chest','Lower chest','Front delts','Side delts','Rear delts','Upper back','Lats','Lower back']],['Arms',['Biceps','Triceps','Forearms']],['Core',['Abs','Obliques','Hip flexors']],['Legs',['Glutes','Outer hips','Inner thighs','Quads','Hamstrings','Calves','Shins']]];
 const LEGACY={Chest:['Upper chest','Lower chest'],Shoulders:['Front delts','Side delts','Rear delts'],Back:['Upper back','Lats'],Core:['Abs']};
@@ -3727,14 +3727,14 @@ function onQaInput(t){
   if(!t||!t.id||t.id.indexOf('qa')!==0)return;
   if(t.id==='qaG'&&logPick&&logPick.per){
     if(!logPick.base)withBase(logPick);
-    const gv=num(t.value);
-    if(!(gv>0)||!logPick.base)return; /* empty, 0 or invalid: leave the numbers where they are */
-    const scaled=scaleFood({...logPick.base,name:logPick.name,id:logPick.foodId},gv);
+    const raw=(t.value||'').trim(),gv=num(t.value);
+    if(!logPick.base||raw===''||gv==null||!(gv>=0))return; /* empty or invalid: leave the numbers where they are */
+    const scaled=gv===0?{p:0,c:0,f:0,fi:0,kcal:0}:scaleFood({...logPick.base,name:logPick.name,id:logPick.foodId},gv);
     logPick={...logPick,p:scaled.p,c:scaled.c,f:scaled.f,fi:scaled.fi,kcal:scaled.kcal,qty:gv,save:!!($('#qaSave')&&$('#qaSave').checked),per:logPick.per};
     ['qaP','qaC','qaF','qaFi','qaK'].forEach(id=>{const el=$('#'+id);if(!el)return;if(id==='qaP')el.value=logPick.p;if(id==='qaC')el.value=logPick.c;if(id==='qaF')el.value=logPick.f;if(id==='qaFi')el.value=logPick.fi;if(id==='qaK')el.value=logPick.kcal});
     return;
   }
-  const rebase=()=>{if(!logPick||!logPick.base)return;const gv=num($('#qaG')&&$('#qaG').value),k=gv>0?logPick.base.per/gv:null;if(!k)return;const b=logPick.base,v=id=>num($('#'+id)&&$('#'+id).value)||0;b.p=r1(v('qaP')*k);b.c=r1(v('qaC')*k);b.f=r1(v('qaF')*k);b.fi=r1(v('qaFi')*k);const kr=$('#qaK');b.kcal=(logPick.kcalAuto===false&&kr&&kr.value!=='')?Math.round((num(kr.value)||0)*k):autoKcal(b.p,b.c,b.f)};
+  const rebase=()=>{if(!logPick||!logPick.base)return;const gv=num($('#qaG')&&$('#qaG').value);if(!(gv>0))return;const k=logPick.base.per/gv;const b=logPick.base,v=id=>num($('#'+id)&&$('#'+id).value)||0;b.p=r1(v('qaP')*k);b.c=r1(v('qaC')*k);b.f=r1(v('qaF')*k);b.fi=r1(v('qaFi')*k);const kr=$('#qaK');b.kcal=(logPick.kcalAuto===false&&kr&&kr.value!=='')?Math.round((num(kr.value)||0)*k):autoKcal(b.p,b.c,b.f)};
   if(t.id==='qaK'){if(logPick)logPick.kcalAuto=false;rebase();return}
   if(t.id==='qaFi'){rebase();return}
   if(t.id==='qaP'||t.id==='qaC'||t.id==='qaF'){
@@ -3758,6 +3758,7 @@ function pickFoodSrc(b){
 function logFoodEntry(){
   const q=readQa();
   if(!q.name){toast('Give the food a name.');return}
+  if(logPick&&num(logPick.per)>0&&!(num(q.qty)>0)){toast('Enter the grams.');const g=$('#qaG');g&&g.focus();return}
   if(!foodHas(q)){toast('Add calories or a macro.');return}
   const d=foodDayKey();
   const x=getDay(d,true);
