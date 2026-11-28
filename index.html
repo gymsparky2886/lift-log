@@ -47,6 +47,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* v97: the focus ring on every text box is drawn INSIDE the box, on top of its own 1px border (offset -2px = ring flush with the outer edge). It adds no size and moves nothing, and because it never leaves the box, a scrolling sheet can no longer cut its sides or top off. :where() keeps this at the same weight as the rule above, so the green ring on the set editor and the combo border below still win where they are set. */
+:where(input:not([type=checkbox],[type=radio],[type=range],[type=button],[type=submit],[type=file],[type=hidden]),textarea,select):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* Buttons and rows inside a scrolling list or sheet get the same inside ring, for the same reason (keyboard users on a computer). Plain text links keep theirs outside, as they have no padding to hold it. */
+:where(.flist,.qa,.mlist,.psres,.swaplist,.nexform,.protbox,.tagbox,.musbox,.sheet) :focus-visible:not(.link,input,textarea,select){outline-offset:-2px}
 main{max-width:1180px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 18px) 18px calc(env(safe-area-inset-bottom,0px) + 104px)}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 0 calc(env(safe-area-inset-bottom,0px) + 4px)}
 .tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--muted);padding:6px 0;min-height:56px;justify-content:center}
@@ -840,7 +844,6 @@ html.locked,html.locked body{overscroll-behavior:none}
 .combo-hint{margin:6px 0 0;min-height:0}
 .combo-msg{padding:10px 12px;font-size:13px;color:var(--accent-text);background:var(--accent-tint);border-bottom:1px solid var(--hair)}
 .combo-msg.warn{color:var(--warn-text);background:var(--warn-tint);font-weight:600}
-.combo .inp:focus-visible{outline:none}
 .combo-hint:empty{display:none}
 .combo-hint.warn{color:var(--warn);font-weight:600}
 .combo-empty{padding:12px;color:var(--muted);font-size:14px}
@@ -1782,6 +1785,9 @@ body::before,.hero2::after{display:none !important;background:none !important}
 .foodbox > .grab,.foodbox > .ph,.foodbox > .foodtabs,.foodbox > .foodq-wrap,.foodbox > .qh-best,.foodbox > .qh-open{flex:0 0 auto}
 .foodbox .flist,.foodbox .qa{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .foodbox .qa{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+/* v97: 3px of room on each side of the Quick add form, taken back with a matching negative margin, so everything stays exactly where it was. The Save switch's focus ring (2px wide, 1px off the switch) fits inside that room and is not cut off at the right edge. */
+.foodbox .qa{margin-inline:-3px;padding-inline:3px}
+.foodbox .qa .sw:focus-visible{outline-offset:1px}
 .foodbox .qa .field{min-width:0}
 .foodbox .qa .wide{grid-column:1/-1}
 /* Room for Android's text-cursor handle. It hangs below a text box, and a scrolling area cuts off anything past its edge. The Save row now sits inside the Quick add scroller (same spot on screen: the 8px grid gap plus a margin equal to the old sheet gap plus 10px), so the last box always has space under it, and scroll-padding makes the browser leave 28px under any box it scrolls into view. Nothing moves. */
@@ -1938,7 +1944,7 @@ body::before,.hero2::after{display:none !important;background:none !important}
 (function(){
 'use strict';
 try{history.scrollRestoration='manual'}catch(e){}
-const APP_VERSION=96, KG_LB=2.20462, SDK='https://www.gstatic.com/firebasejs/10.14.1/';
+const APP_VERSION=97, KG_LB=2.20462, SDK='https://www.gstatic.com/firebasejs/10.14.1/';
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], ORDER=[1,2,3,4,5,6,0];
 const MGROUPS=[['Upper body',['Neck','Traps','Upper chest','Lower chest','Front delts','Side delts','Rear delts','Upper back','Lats','Lower back']],['Arms',['Biceps','Triceps','Forearms']],['Core',['Abs','Obliques','Hip flexors']],['Legs',['Glutes','Outer hips','Inner thighs','Quads','Hamstrings','Calves','Shins']]];
 const LEGACY={Chest:['Upper chest','Lower chest'],Shoulders:['Front delts','Side delts','Rear delts'],Back:['Upper back','Lats'],Core:['Abs']};
@@ -3710,18 +3716,31 @@ function readQa(){
   const kcal=auto?autoKcal(p||0,c||0,f||0):(k!=null?Math.round(k):autoKcal(p||0,c||0,f||0));
   return {name,p:p||0,c:c||0,f:f||0,fi:fi||0,kcal,kcalAuto:auto,qty:g,save};
 }
+/* v97: the food's own per-serving numbers are kept in logPick.base and never overwritten, so every grams change is scaled from the original (typing 50 is always half, 150 always one and a half, and clearing then retyping works every time). */
+function withBase(lp){
+  if(!lp||!(num(lp.per)>0))return lp;
+  const per=num(lp.per),g=num(lp.qty)>0?num(lp.qty):per,k=per/g;
+  lp.base={p:r1((lp.p||0)*k),c:r1((lp.c||0)*k),f:r1((lp.f||0)*k),fi:r1((lp.fi||0)*k),kcal:lp.kcal!=null?Math.round(lp.kcal*k):null,per};
+  return lp;
+}
 function onQaInput(t){
   if(!t||!t.id||t.id.indexOf('qa')!==0)return;
   if(t.id==='qaG'&&logPick&&logPick.per){
-    const scaled=scaleFood(logPick,num(t.value)||logPick.per);
-    logPick={...logPick,...scaled,save:!!($('#qaSave')&&$('#qaSave').checked),per:logPick.per};
+    if(!logPick.base)withBase(logPick);
+    const gv=num(t.value);
+    if(!(gv>0)||!logPick.base)return; /* empty, 0 or invalid: leave the numbers where they are */
+    const scaled=scaleFood({...logPick.base,name:logPick.name,id:logPick.foodId},gv);
+    logPick={...logPick,p:scaled.p,c:scaled.c,f:scaled.f,fi:scaled.fi,kcal:scaled.kcal,qty:gv,save:!!($('#qaSave')&&$('#qaSave').checked),per:logPick.per};
     ['qaP','qaC','qaF','qaFi','qaK'].forEach(id=>{const el=$('#'+id);if(!el)return;if(id==='qaP')el.value=logPick.p;if(id==='qaC')el.value=logPick.c;if(id==='qaF')el.value=logPick.f;if(id==='qaFi')el.value=logPick.fi;if(id==='qaK')el.value=logPick.kcal});
     return;
   }
-  if(t.id==='qaK'){if(logPick)logPick.kcalAuto=false;return}
+  const rebase=()=>{if(!logPick||!logPick.base)return;const gv=num($('#qaG')&&$('#qaG').value),k=gv>0?logPick.base.per/gv:null;if(!k)return;const b=logPick.base,v=id=>num($('#'+id)&&$('#'+id).value)||0;b.p=r1(v('qaP')*k);b.c=r1(v('qaC')*k);b.f=r1(v('qaF')*k);b.fi=r1(v('qaFi')*k);const kr=$('#qaK');b.kcal=(logPick.kcalAuto===false&&kr&&kr.value!=='')?Math.round((num(kr.value)||0)*k):autoKcal(b.p,b.c,b.f)};
+  if(t.id==='qaK'){if(logPick)logPick.kcalAuto=false;rebase();return}
+  if(t.id==='qaFi'){rebase();return}
   if(t.id==='qaP'||t.id==='qaC'||t.id==='qaF'){
     const el=$('#qaK');if(!el)return;
     if(!logPick||logPick.kcalAuto!==false){const p=num($('#qaP')&&$('#qaP').value)||0,c=num($('#qaC')&&$('#qaC').value)||0,f=num($('#qaF')&&$('#qaF').value)||0;el.value=autoKcal(p,c,f);if(logPick)logPick.kcalAuto=true}
+    rebase();
   }
 }
 function pickFoodSrc(b){
@@ -3730,8 +3749,11 @@ function pickFoodSrc(b){
   else if(src==='staple'){const f=FOOD_STAPLES.find(x=>x.id===b.dataset.id);if(!f)return;logPick={...scaleFood(f,100),per:100,qty:100,save:false,kcalAuto:true}}
   else if(src==='off'){const f=foodOnline[+b.dataset.i];if(!f)return;logPick={...scaleFood(f,100),per:100,qty:100,save:false,kcalAuto:f.kcal==null}}
   else return;
+  withBase(logPick);
+  /* v97: picking a food only opens it for review. Nothing is focused, so no keyboard comes up; the Log button is ready. A computer with a mouse and keyboard gets the Log button focused, so Enter logs it. */
+  {const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select'))a.blur()}
   foodTab='quick';foodEdit=null;renderFoodSheet();
-  setTimeout(()=>{const n=$('#qaG')||$('#qaName');n&&n.focus()},30);
+  if(isFine())setTimeout(()=>{const lb=document.querySelector('.foodbox [data-act=foodlog]');lb&&lb.focus({preventScroll:true})},30);
 }
 function logFoodEntry(){
   const q=readQa();
@@ -3837,7 +3859,7 @@ function act(a,b){
     case 'foodnext':{const n=ymd(addDays(parse(foodDayKey()),1));if(n<=today()){foodDay=n;render()}return}
     case 'foodpick':if(Date.now()-foodListAt<200)return;pickFoodSrc(b);return;
     case 'foodlog':logFoodEntry();return;
-    case 'foodedit':{const id=b.dataset.id,d=foodDayKey(),e=(days[d]&&days[d].protein||[]).find(x=>x.id===id);if(!e)return;foodEdit=id;logPick={...e,kcalAuto:e.kcalAuto!==false,save:false};logOpen=true;foodTab='quick';render();renderFoodSheet();return}
+    case 'foodedit':{const id=b.dataset.id,d=foodDayKey(),e=(days[d]&&days[d].protein||[]).find(x=>x.id===id);if(!e)return;foodEdit=id;logPick=withBase({...e,kcalAuto:e.kcalAuto!==false,save:false});logOpen=true;foodTab='quick';render();renderFoodSheet();return}
     case 'mealarm':{const id=b.dataset.id;if(mealArm===id)return;mealArm=id;mealArmAnim=true;render();clearTimeout(mealArmT);mealArmT=setTimeout(()=>{mealArm=null;render()},3000);return}
     case 'mealdel':{const d=foodDayKey(),x=days[d];if(!x||!x.protein)return;x.protein=x.protein.filter(e=>e.id!==b.dataset.id);mealArm=null;touchDay(d);break}
     case 'swapex':swapOpen=id;moreOpen=null;render();renderSwapSheet();return;
@@ -3919,7 +3941,7 @@ function act(a,b){
     case 'calpick':{const k=b.dataset.d;if(!k||k>today())return;const t0=today();weekOff=0;for(let i=0;i>-60;i--){const wk=lastDays(7,ymd(addDays(parse(t0),7*i)));if(wk.includes(k)){weekOff=i;break}}viewKey=k;calOpen=false;editor=null;addOpen=false;noteOpen=null;wpOpen=true;datePhase=3;break}
 
     case 'goplan':setView('plan');if(!sessList().length){act('newsess',b);return}break;
-    case 'protopen':protOpen=true;render();setTimeout(()=>{const f=$('#pgoal1')||$('.protbox .food')||$('#pother');f&&f.focus()},30);return;
+    case 'protopen':protOpen=true;render();setTimeout(()=>{const f=$('.protbox .food');f&&f.focus({preventScroll:true})},30);return;
     case 'protday':protDayOpen=protDayOpen===b.dataset.d?null:b.dataset.d;break;
     case 'musopen':musOpen=b.dataset.t;renderMus();return;
     case 'musclose':{const t=musOpen;animOut('#sheetRoot .scrim, #sheetRoot .musbox',()=>{musOpen=null;$('#sheetRoot').innerHTML='';if(t==='new')updAdd();else if(t==='draft')updDirty();else render()});return}
