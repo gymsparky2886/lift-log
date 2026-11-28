@@ -1208,7 +1208,8 @@ main{position:relative;z-index:1}
   .hero2 .race{grid-area:c;justify-self:start;margin-top:10px}
   .h2meta{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
   .h2meta .date{font-size:14px;color:var(--muted)}
-  .prl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+  .prl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;align-items:stretch}
+  .prrow:only-child{grid-column:1/-1}
   .tgrid{margin-top:18px}
   .list .row{min-height:68px}
   .list .row .nm{font-size:17px}
@@ -1774,12 +1775,19 @@ body::before,.hero2::after{display:none !important;background:none !important}
 .fpill{flex:0 0 auto;align-self:center;background:var(--bg);color:var(--ink);font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;white-space:nowrap;border:1px solid var(--line);font-variant-numeric:tabular-nums}
 .fonline{display:flex;align-items:center;gap:10px;margin:12px 0 8px;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
 .fonline::after{content:'';flex:1;height:1px;background:var(--hair)}
+.fretry{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fretry .help{margin:0}
+.fretry .link{flex:0 0 auto}
 .askbox.foodbox,.askbox.protbox{max-height:min(86vh,calc((100dvh - 12px) / var(--zoom,1)),calc(86vh / var(--zoom,1)));overflow:hidden;min-height:0}
 .foodbox > .grab,.foodbox > .ph,.foodbox > .foodtabs,.foodbox > .foodq-wrap,.foodbox > .qh-best,.foodbox > .qh-open{flex:0 0 auto}
 .foodbox .flist,.foodbox .qa{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .foodbox .qa{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
 .foodbox .qa .field{min-width:0}
 .foodbox .qa .wide{grid-column:1/-1}
+/* Room for Android's text-cursor handle. It hangs below a text box, and a scrolling area cuts off anything past its edge. The Save row now sits inside the Quick add scroller (same spot on screen: the 8px grid gap plus a margin equal to the old sheet gap plus 10px), so the last box always has space under it, and scroll-padding makes the browser leave 28px under any box it scrolls into view. Nothing moves. */
+.foodbox .qa .qa-save{grid-column:1/-1;margin-top:12px}
+@media (max-width:899px){.foodbox.fixh .qa .qa-save{margin-top:10px}}
+.foodbox .qa,.askbox,.sheet,.nexform,.mlist,.psres{scroll-padding:12px 0 28px}
 .foodbox .btns .btn.primary{width:100%;min-height:48px}
 /* Log food keeps one fixed height on every tab, like the Plan exercise search sheet, so typing or results arriving never resize it. The search box stays put and only the list scrolls. */
 .askbox.foodbox.fixh{height:min(86vh,720px)}
@@ -1930,7 +1938,7 @@ body::before,.hero2::after{display:none !important;background:none !important}
 (function(){
 'use strict';
 try{history.scrollRestoration='manual'}catch(e){}
-const APP_VERSION=95, KG_LB=2.20462, SDK='https://www.gstatic.com/firebasejs/10.14.1/';
+const APP_VERSION=96, KG_LB=2.20462, SDK='https://www.gstatic.com/firebasejs/10.14.1/';
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], ORDER=[1,2,3,4,5,6,0];
 const MGROUPS=[['Upper body',['Neck','Traps','Upper chest','Lower chest','Front delts','Side delts','Rear delts','Upper back','Lats','Lower back']],['Arms',['Biceps','Triceps','Forearms']],['Core',['Abs','Obliques','Hip flexors']],['Legs',['Glutes','Outer hips','Inner thighs','Quads','Hamstrings','Calves','Shins']]];
 const LEGACY={Chest:['Upper chest','Lower chest'],Shoulders:['Front delts','Side delts','Rear delts'],Back:['Upper back','Lats'],Core:['Abs']};
@@ -2433,7 +2441,7 @@ function renderFoodSheet(){
     if(q){
       lst+='<div class="fonline">Online results</div>';
       if(foodOnlineState==='off')lst+='<p class="help">You\'re offline. Showing saved foods and staples only.</p>';
-      else if(foodOnlineState==='err')lst+='<p class="help">Couldn\'t reach the food database. Try again in a moment.</p>';
+      else if(foodOnlineState==='err')lst+='<div class="fretry"><p class="help">Couldn\'t reach the food database.</p><button type="button" class="link" data-act="foodretry">Try again</button></div>';
       else if(foodOnlineState==='load')lst+='<p class="help">Searching…</p>';
       else if(!foodOnline.length)lst+='<p class="help">No packaged foods matched.</p>';
       else foodOnline.forEach((s,i)=>{lst+=foodCardBtn(s,'off',{i:i},q)});
@@ -2453,8 +2461,8 @@ function renderFoodSheet(){
     body+='<div class="field"><label for="qaFi">Fiber (g)</label><input class="inp" id="qaFi" inputmode="decimal" value="'+(e.fi!=null?e.fi:'')+'"></div>';
     body+='<div class="field wide"><label for="qaK">Calories</label><input class="inp" id="qaK" inputmode="decimal" value="'+(e.kcal!=null?e.kcal:'')+'" placeholder="Auto from P, C, F"></div>';
     if(e.per)body+='<div class="field wide"><label for="qaG">Grams</label><input class="inp" id="qaG" inputmode="decimal" value="'+(e.qty||e.per||100)+'"><p class="help">Values are per '+(e.per||100)+' g. Change grams to scale.</p></div>';
+    body+='<label class="toggle-row qa-save"><span>Save to My foods</span><input type="checkbox" class="sw" id="qaSave"'+(e.save?' checked':'')+'></label>';
     body+='</div>';
-    body+='<label class="toggle-row" style="margin-top:10px"><span>Save to My foods</span><input type="checkbox" class="sw" id="qaSave"'+(e.save?' checked':'')+'></label>';
     body+='<div class="btns" style="margin-top:12px"><button class="btn primary" data-act="foodlog">Log</button></div>';
   }
   const tabs=[['search','Search'],['mine','My foods'],['quick','Quick add']];
@@ -2480,26 +2488,50 @@ function renderFoodSheet(){
 function onFoodQuery(){
   const qel=$('#foodq');if(!qel)return;
   foodQ=qel.value;
-  clearTimeout(foodOnlineT);
+  clearTimeout(foodOnlineT);foodSeq++;
   if(!(foodQ||'').trim()){foodOnline=[];foodOnlineState='';renderFoodSheet();const n=$('#foodq');if(n){n.focus();n.setSelectionRange(foodQ.length,foodQ.length)}return}
   foodOnlineState='load';
   renderFoodSheet();
   const n=$('#foodq');if(n){n.focus();n.setSelectionRange(foodQ.length,foodQ.length)}
   foodOnlineT=setTimeout(fetchOffFoods,300);
 }
+/* Online food search. Three free sources, tried in order: the new Open Food Facts search and the USDA food database (asked together, packaged foods first, then basic foods), then the old Open Food Facts search if neither answered with anything. Each gets 6 seconds. If none answers, wait a second and try the whole chain once more before showing the error. A reply for an older search is thrown away. */
+const FOOD_TO=6000,USDA_KEY='7JwtT6fKHLDcr98rL6gwK6pGmzPCR8RRkzJMwq9h';
+let foodSeq=0;
+function foodJSON(url){const ac=typeof AbortController==='function'?new AbortController():null,tm=setTimeout(()=>{if(ac)ac.abort()},FOOD_TO);
+  return Promise.race([fetch(url,ac?{signal:ac.signal}:{}).then(r=>r.ok?r.json():Promise.reject(new Error('http '+r.status))),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),FOOD_TO+50))]).finally(()=>clearTimeout(tm))}
+function offBrand(b){b=String(b||'').trim().replace(/^[a-z]{2}:/,'');if(!b)return '';if(b===b.toLowerCase()&&b.indexOf(' ')<0&&b.indexOf('-')>=0)b=b.replace(/-s-/g,'\'s ').replace(/-/g,' ');return b===b.toLowerCase()?b.replace(/(^|[\s(&\/])([a-z])/g,(m,a,c)=>a+c.toUpperCase()):b}
+function offFood(p){const n=p.nutriments||{};const kcal=num(n['energy-kcal_100g']!=null?n['energy-kcal_100g']:n.energy_kcal_100g);const br=(Array.isArray(p.brands)?p.brands.map(offBrand).filter(Boolean).join(', '):p.brands)||'';
+  return {id:'off-'+(p.code||p.product_name),code:p.code?String(p.code):'',name:[p.product_name,br].filter(Boolean).join(' · ')||'Packaged food',p:r1(num(n.proteins_100g)||0),c:r1(num(n.carbohydrates_100g)||0),f:r1(num(n.fat_100g)||0),fi:r1(num(n.fiber_100g)||0),kcal:kcal!=null?Math.round(kcal):null,per:100,unit:'g'}}
+const hasMacros=x=>x.p||x.c||x.f||x.kcal;
+function usdaCase(s){s=String(s||'').trim();const caps=s.length>3&&s===s.toUpperCase();return s.replace(/[A-Za-z][A-Za-z']*/g,w=>{if(!caps&&!(w.length>3&&w===w.toUpperCase()))return w;return w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()})}
+function usdaFood(f){const by={};(f.foodNutrients||[]).forEach(n=>{const id=n.nutrientId!=null?n.nutrientId:(n.nutrient&&n.nutrient.id);const v=num(n.value!=null?n.value:n.amount);if(id!=null&&v!=null&&by[id]==null)by[id]={v,u:String(n.unitName||(n.nutrient&&n.nutrient.unitName)||'').toUpperCase()}});
+  const g=id=>by[id]?by[id].v:null;let kcal=null;[1008,2047,2048].some(id=>{if(by[id]&&by[id].u!=='KJ'){kcal=by[id].v;return true}return false});
+  if(kcal==null&&by[1062])kcal=by[1062].v/4.184;
+  const brand=usdaCase(f.brandName||f.brandOwner||'');const nm=usdaCase(f.description||'');
+  return {id:'fdc-'+f.fdcId,code:f.gtinUpc?String(f.gtinUpc).replace(/^0+/,''):'',name:[nm,brand].filter(Boolean).join(' · ')||'Food',p:r1(g(1003)||0),c:r1(g(1005)||0),f:r1(g(1004)||0),fi:r1(g(1079)||0),kcal:kcal!=null?Math.round(kcal):null,per:100,unit:'g'}}
+function foodSrcNew(q){return foodJSON('https://search.openfoodfacts.org/search?q='+encodeURIComponent(q)+'&page_size=24&fields=product_name,brands,nutriments,serving_size,code').then(d=>{if(!d||!Array.isArray(d.hits))throw new Error('shape');return d.hits.map(offFood).filter(hasMacros)})}
+function foodSrcUsda(q){return foodJSON('https://api.nal.usda.gov/fdc/v1/foods/search?api_key='+USDA_KEY+'&query='+encodeURIComponent(q)+'&pageSize=8&dataType='+encodeURIComponent('Foundation,SR Legacy')).then(d=>{if(!d||!Array.isArray(d.foods))throw new Error('shape');return d.foods.map(usdaFood).filter(hasMacros)})}
+function foodSrcOld(q){return foodJSON('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=8&fields=product_name,brands,nutriments,serving_size,code').then(d=>{if(!d||!Array.isArray(d.products))throw new Error('shape');return d.products.map(offFood).filter(hasMacros)})}
+function foodDedupe(list){const seen=new Set(),out=[];list.forEach(x=>{const code=(x.code||'').replace(/^0+/,''),k1=code?'c:'+code:null,k2='n:'+String(x.name||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+'|'+(x.kcal!=null?x.kcal:'');if((k1&&seen.has(k1))||seen.has(k2))return;if(k1)seen.add(k1);seen.add(k2);out.push(x)});return out}
+function foodChain(q){
+  const ok=r=>r.status==='fulfilled';
+  return Promise.allSettled([foodSrcNew(q),foodSrcUsda(q)]).then(([a,u])=>{
+    const offL=ok(a)?a.value.slice(0,6):[],usL=ok(u)?u.value:[];
+    const list=foodDedupe(offL.concat(usL,ok(a)?a.value.slice(6):[]));
+    if(list.length)return list;
+    return foodSrcOld(q).then(o=>foodDedupe(o),e=>{if(ok(a)||ok(u))return [];throw e});
+  });
+}
 function fetchOffFoods(){
   const q=(foodQ||'').trim();if(!q)return;
+  const seq=++foodSeq,live=()=>seq===foodSeq&&logOpen&&(foodQ||'').trim()===q;
   if(!navigator.onLine){foodOnline=[];foodOnlineState='off';if(logOpen)renderFoodSheet();return}
-  const url='https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=8&fields=product_name,brands,nutriments,serving_size,code';
-  fetch(url).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
-    const list=(data.products||[]).map(p=>{
-      const n=p.nutriments||{};
-      const kcal=num(n['energy-kcal_100g']!=null?n['energy-kcal_100g']:n.energy_kcal_100g);
-      return {id:'off-'+(p.code||p.product_name),name:[p.product_name,p.brands].filter(Boolean).join(' · ')||'Packaged food',p:r1(num(n.proteins_100g)||0),c:r1(num(n.carbohydrates_100g)||0),f:r1(num(n.fat_100g)||0),fi:r1(num(n.fiber_100g)||0),kcal:kcal!=null?Math.round(kcal):null,per:100,unit:'g'};
-    }).filter(x=>x.p||x.c||x.f||x.kcal);
-    foodOnline=list;foodOnlineState=list.length?'ok':'ok';
-    if(logOpen&&foodTab==='search')renderFoodSheet();
-  }).catch(()=>{foodOnline=[];foodOnlineState='err';if(logOpen&&foodTab==='search')renderFoodSheet()});
+  foodChain(q).catch(()=>new Promise(res=>setTimeout(res,1000)).then(()=>{if(!live())throw new Error('stale');return foodChain(q)})).then(list=>{
+    if(!live())return;
+    foodOnline=list.slice(0,10);foodOnlineState='ok';
+    if(foodTab==='search')renderFoodSheet();
+  }).catch(()=>{if(!live())return;foodOnline=[];foodOnlineState=navigator.onLine?'err':'off';if(foodTab==='search')renderFoodSheet()});
 }
 function clockSvg(){return '<svg viewBox="0 0 64 64" aria-hidden="true"><circle class="clk-trk" cx="32" cy="32" r="26"/><line class="clk-hand" x1="32" y1="32" x2="32" y2="20"/><line class="clk-hand" x1="32" y1="32" x2="42" y2="26"/><circle class="clk-dot" cx="32" cy="32" r="2.4"/></svg>'}
 function todayRingsHtml(d,st,x,items){
@@ -3797,8 +3829,9 @@ function act(a,b){
   switch(a){
 
     case 'noop':return;
-    case 'foodopen':logOpen=true;qhOpen=null;swapOpen=null;foodTab='search';foodQ='';foodOnline=[];foodOnlineState='';foodEdit=null;logPick=null;render();renderFoodSheet();return;
-    case 'foodclose':logOpen=false;foodEdit=null;logPick=null;animOut('#sheetRoot .scrim, .foodbox',()=>{$('#sheetRoot').innerHTML='';render()});return;
+    case 'foodopen':foodSeq++;clearTimeout(foodOnlineT);logOpen=true;qhOpen=null;swapOpen=null;foodTab='search';foodQ='';foodOnline=[];foodOnlineState='';foodEdit=null;logPick=null;render();renderFoodSheet();return;
+    case 'foodclose':foodSeq++;clearTimeout(foodOnlineT);logOpen=false;foodEdit=null;logPick=null;animOut('#sheetRoot .scrim, .foodbox',()=>{$('#sheetRoot').innerHTML='';render()});return;
+    case 'foodretry':{if(!logOpen||!(foodQ||'').trim())return;clearTimeout(foodOnlineT);foodSeq++;foodOnlineState='load';renderFoodSheet();fetchOffFoods();return}
     case 'foodtab':foodTab=b.dataset.v||'search';if(foodTab!=='quick'){if(!foodEdit)logPick=null}renderFoodSheet();return;
     case 'foodprev':foodDay=ymd(addDays(parse(foodDayKey()),-1));render();return;
     case 'foodnext':{const n=ymd(addDays(parse(foodDayKey()),1));if(n<=today()){foodDay=n;render()}return}
