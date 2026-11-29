@@ -1773,7 +1773,12 @@ body::before,.hero2::after{display:none !important;background:none !important}
 .rpill.noanim{animation:none}
 .rpill.out{animation:fOut .15s ease-in forwards}
 @keyframes fOut{to{opacity:0}}
-.foodtabs.fthide{display:none}
+.foodtabs{max-height:64px;overflow:hidden;transition:max-height .22s cubic-bezier(.2,.8,.2,1),opacity .18s ease-out,margin-bottom .22s cubic-bezier(.2,.8,.2,1),padding .22s cubic-bezier(.2,.8,.2,1),border-width .22s,visibility 0s}
+.foodtabs.fthide{max-height:0;opacity:0;margin-bottom:0;padding-top:0;padding-bottom:0;border-top-width:0;border-bottom-width:0;visibility:hidden;pointer-events:none;transition:max-height .22s cubic-bezier(.2,.8,.2,1),opacity .18s ease-out,margin-bottom .22s cubic-bezier(.2,.8,.2,1),padding .22s cubic-bezier(.2,.8,.2,1),border-width .22s,visibility 0s .22s}
+.fbody-out{animation:fbOut .12s ease-in forwards}
+.fbody-in{animation:fbIn .22s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fbOut{to{opacity:0;transform:translateY(-4px)}}
+@keyframes fbIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .flist .fitem.fmine{gap:4px;padding:4px 4px 4px 14px}
 .fitem.fmine .fpill{margin-right:2px}
 .foodtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--sunk);border:1px solid var(--line);border-radius:14px;padding:3px;margin:0 0 12px}
@@ -2355,7 +2360,7 @@ const FOOD_STAPLES=[
   {id:'st-tuna',name:'Tuna, canned',p:26,c:0,f:1,fi:0,kcal:116,per:100,unit:'g'},
   {id:'st-bread',name:'Bread',p:9,c:49,f:3.2,fi:2.7,kcal:265,per:100,unit:'g'}
 ];
-let foodDay=null,foodTab='search',foodQ='',foodOnline=[],foodOnlineState='',foodOnlineT=null,foodEdit=null,foodEditSaved=null,foodMineSt=0,mealArm=null,mealArmT=null,mealArmAnim=false,wkClockT=null,logOpen=false,logPick=null,swapOpen=null,qhOpen=null,barDraft=null,newExOpen=false;
+let foodDay=null,foodTab='search',foodQ='',foodOnline=[],foodOnlineState='',foodOnlineT=null,foodEdit=null,foodEditSaved=null,foodMineSt=0,foodSwapT=null,foodSwapNow=false,mealArm=null,mealArmT=null,mealArmAnim=false,wkClockT=null,logOpen=false,logPick=null,swapOpen=null,qhOpen=null,barDraft=null,newExOpen=false;
 function foodDayKey(){return foodDay&&foodDay<=today()?foodDay:today()}
 function scaleFood(src,grams){
   const base=src.per||100,m=(num(grams)||base)/base;
@@ -2468,7 +2473,6 @@ function saveFoodEdit(){
   savePlan();
   foodEditSaved=null;logPick=null;foodTab='mine';
   renderFoodSheet();
-  const fl=$('.foodbox .flist');if(fl&&foodMineSt)fl.scrollTop=foodMineSt;
 }
 function renderFoodSheet(){
   if(!logOpen||askState)return;
@@ -2520,8 +2524,19 @@ function renderFoodSheet(){
   const sig=foodTab+'|'+(foodTab==='quick'?JSON.stringify(logPick||{})+'|'+(foodEdit||'')+'|'+(foodEditSaved||''):foodTab==='mine'?(foodArm||'')+'|'+hashStr(JSON.stringify(saved)):'');
   const live=r.querySelector('.foodbox.fixh');
   if(live){
+    const wasEdit=live.dataset.edit==='1',modeChange=wasEdit!==editing&&live.dataset.sig!==sig;
+    /* v100: going into or out of edit mode, the old content fades out first (about 0.12s), then the new content rises in. The tabs collapse or open at the same time. */
+    if(modeChange&&wantAnim()&&!foodSwapNow){
+      const tb0=live.querySelector('.foodtabs');
+      if(!foodSwapT&&tb0){
+        tb0.classList.toggle('fthide',editing);
+        for(let n=tb0.nextElementSibling;n;n=n.nextElementSibling){n.classList.remove('fbody-in');n.classList.add('fbody-out')}
+        foodSwapT=setTimeout(()=>{foodSwapT=null;foodSwapNow=true;try{renderFoodSheet()}finally{foodSwapNow=false}},120);
+      }
+      return;
+    }
     live.querySelectorAll('.foodtabs button').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.v===foodTab)));
-    const ftl=live.querySelector('#ftitle');if(ftl&&ftl.textContent!==ftitle)ftl.textContent=ftitle;
+    const ftl=live.querySelector('#ftitle');if(ftl&&ftl.textContent!==ftitle){ftl.textContent=ftitle;if(modeChange&&wantAnim()){ftl.classList.remove('fbody-in');void ftl.offsetWidth;ftl.classList.add('fbody-in')}}
     const ftb=live.querySelector('.foodtabs');if(ftb)ftb.classList.toggle('fthide',editing);
     const fl=live.querySelector('.flist'),inp=live.querySelector('#foodq');
     if(foodTab==='search'&&live.dataset.tab==='search'&&fl&&inp){
@@ -2530,12 +2545,14 @@ function renderFoodSheet(){
       const ofl=live.querySelector('.flist'),keepSt=(ofl&&foodTab==='mine'&&live.dataset.tab==='mine')?ofl.scrollTop:0;
       const t=live.querySelector('.foodtabs');while(t.nextSibling)t.nextSibling.remove();t.insertAdjacentHTML('afterend',body);
       if(keepSt){const nfl=live.querySelector('.flist');if(nfl)nfl.scrollTop=keepSt}
+      if(wasEdit&&!editing&&foodTab==='mine'&&foodMineSt){const nfl=live.querySelector('.flist');if(nfl)nfl.scrollTop=foodMineSt;foodMineSt=0}
+      if(modeChange&&wantAnim()){for(let n=t.nextElementSibling;n;n=n.nextElementSibling)n.classList.add('fbody-in')}
     }
-    live.dataset.tab=foodTab;live.dataset.sig=sig;
+    live.dataset.tab=foodTab;live.dataset.sig=sig;live.dataset.edit=editing?'1':'0';
     const q2=$('#foodq');if(q2&&!q2.__ev){q2.__ev=1;q2.addEventListener('input',onFoodQuery)}
     return;
   }
-  r.innerHTML='<div class="scrim" data-act="foodclose"></div><section class="askbox foodbox protbox fixh" data-tab="'+foodTab+'" data-q="'+esc(q)+'" data-sig="'+esc(sig)+'" role="dialog" aria-modal="true" aria-labelledby="ftitle">'+h+'</section>';
+  r.innerHTML='<div class="scrim" data-act="foodclose"></div><section class="askbox foodbox protbox fixh" data-edit="'+(editing?'1':'0')+'" data-tab="'+foodTab+'" data-q="'+esc(q)+'" data-sig="'+esc(sig)+'" role="dialog" aria-modal="true" aria-labelledby="ftitle">'+h+'</section>';
   const qel=$('#foodq');if(qel){qel.addEventListener('input',onFoodQuery);if(document.activeElement!==qel){/* keep */}}
 }
 function onFoodQuery(){
