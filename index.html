@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Workout">
-<script type="text/javascript" src="https://me.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=Qp1s3LohMP51r7mXj33PBvRq4iUWNum3IQ7QZ8ARGxWcT0QIgmUegb-C2o6NIhLAY7blJ80no9Q3W30G2M7IOtJfWzcZHhJuLGToK2Y9K7_9e4Y8xXyq10MfoDpqJxEG_LOVwHRJPyJYwAwa3PbqYba1recgNfoPiNAfEBfCeFt-mzyt6TN2pudzbTXF674M1eKbbpwshz3Tu4W5lzTs-ydqEhBnbg9n75Jj3QYMf-K4dq2lARAHSih3XZ9IYvtQj3jTDBKjEvrHe1KHFNH_ODZg6WfiKUbLjN6cOYVPJJJXSn3DTzoWDuh-79oDjcqWF3LukUmvMR8-rH51De3New" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://me.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pCaU1tTmxZVFJqTkdRNU1EZG1ObUkyTURBd05qWXhOekEwTlRBeVpqYzNOREE0WldJMlptVXdORE16TmpBek5UWVNDeElIRUxyRzA0ZUZDeGdCJmZpbGVuYW1lPWluZGV4X3YxMDFfZml4ZWQuaHRtbCZvcGk9MTAzMTM1MDUw"/><script>try{var t=null;try{t=JSON.parse(localStorage.getItem('wt3:theme')||'null')}catch(e){}if(t==null){var p=(JSON.parse(localStorage.getItem('wt3:plan')||'{}')||{}).theme;t=(p==='dark'||p==='light'||p==='auto')?p:'auto';try{localStorage.setItem('wt3:theme',JSON.stringify(t))}catch(e){}}var dk=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme');document.documentElement.style.background=dk?'#12151B':'#F2F3F0'}catch(e){}</script>
+<script>try{var t=null;try{t=JSON.parse(localStorage.getItem('wt3:theme')||'null')}catch(e){}if(t==null){var p=(JSON.parse(localStorage.getItem('wt3:plan')||'{}')||{}).theme;t=(p==='dark'||p==='light'||p==='auto')?p:'auto';try{localStorage.setItem('wt3:theme',JSON.stringify(t))}catch(e){}}var dk=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme');document.documentElement.style.background=dk?'#12151B':'#F2F3F0'}catch(e){}</script>
 <link rel="manifest" href="manifest.json?v=39">
 <link rel="icon" href="icon3-192.png">
 <link rel="apple-touch-icon" href="icon3-180.png">
@@ -2101,11 +2101,11 @@ window.addEventListener('online',()=>{updDot();softRender()});window.addEventLis
 function savePlan(){planDirty=true;planEditAt=Date.now();saveLocal();flush()}
 function touchDay(d,replace){dirtyDays.add(d);if(replace)replaceDays.add(d);editAt[d]=Date.now();saveLocal();flush()}
 function flush(){clearTimeout(ct);ct=setTimeout(()=>{
-  if(!user||!fdb)return;const base='users/'+user.uid,ps=[];
-  if(planDirty){const snapP=clone(plan);ps.push(fdb.doc(base+'/meta/plan').set(snapP).then(()=>{planDirty=false;saveLocal()}).catch(syncErr))}
-  const dList=[...dirtyDays],rSet=new Set(replaceDays);
-  dList.forEach(d=>{const x=days[d];if(!x){dirtyDays.delete(d);replaceDays.delete(d);return}const ref=fdb.doc(base+'/days/'+d);ps.push((rSet.has(d)?ref.set(clone(x)):ref.set(clone(x),{merge:true})).then(()=>{dirtyDays.delete(d);replaceDays.delete(d);saveLocal()}).catch(syncErr))});
-  if(ps.length){syncPending=true;updDot();Promise.all(ps).then(()=>fdb.waitForPendingWrites()).then(()=>{syncPending=false;updDot()}).catch(()=>{syncPending=false;updDot()})}
+  if(!user||!fdb)return;const base='users/'+user.uid;
+  if(planDirty){planDirty=false;fdb.doc(base+'/meta/plan').set(clone(plan)).catch(syncErr)}
+  dirtyDays.forEach(d=>{const x=days[d];if(!x)return;const ref=fdb.doc(base+'/days/'+d);(replaceDays.has(d)?ref.set(clone(x)):ref.set(clone(x),{merge:true})).catch(syncErr)});
+  dirtyDays.clear();replaceDays.clear();saveLocal();
+  syncPending=true;updDot();fdb.waitForPendingWrites().then(()=>{syncPending=false;updDot()}).catch(()=>{});
 },500)}
 function syncErr(e){console.error(e);toast(e&&e.code==='permission-denied'?'Sync refused. Check the Firestore rules.':'Sync problem. Your data is safe on this device.')}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
