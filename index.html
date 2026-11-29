@@ -1807,6 +1807,11 @@ body::before,.hero2::after{display:none !important;background:none !important}
 .foodbox .qa .sw:focus-visible{outline-offset:1px}
 .foodbox .qa .field{min-width:0}
 .foodbox .qa input[readonly]{opacity:.78;cursor:default;color:var(--muted)}
+.foodbox .kres{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:10px 14px;background:var(--sunk);border-radius:14px}
+.foodbox .kres .kl{display:flex;flex-direction:column;min-width:0;color:var(--ink);font-size:15px;font-weight:600;line-height:1.25}
+.foodbox .kres .kl small{font-size:12px;font-weight:500;color:var(--muted)}
+.foodbox .kres .kn{flex:0 0 auto;color:var(--ink);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;font-family:inherit}
+.foodbox .kres .kn::after{content:" kcal";font-size:13px;font-weight:500;color:var(--muted);margin-left:3px}
 .mus-sel{font-size:13px;font-weight:600;color:var(--accent-text);background:var(--accent-tint);border-radius:10px;padding:7px 11px;margin:0}
 .foodbox .qa .wide{grid-column:1/-1}
 /* Room for Android's text-cursor handle. It hangs below a text box, and a scrolling area cuts off anything past its edge. The Save row now sits inside the Quick add scroller (same spot on screen: the 8px grid gap plus a margin equal to the old sheet gap plus 10px), so the last box always has space under it, and scroll-padding makes the browser leave 28px under any box it scrolls into view. Nothing moves. */
@@ -1974,7 +1979,7 @@ window.addEventListener('error',function(ev){
 (function(){
 'use strict';
 try{history.scrollRestoration='manual'}catch(e){}
-const APP_VERSION=102, KG_LB=2.20462, SDK='https://www.gstatic.com/firebasejs/10.14.1/';
+const APP_VERSION=104, KG_LB=2.20462, SDK='https://www.gstatic.com/firebasejs/10.14.1/';
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], ORDER=[1,2,3,4,5,6,0];
 const MGROUPS=[['Upper body',['Neck','Traps','Upper chest','Lower chest','Front delts','Side delts','Rear delts','Upper back','Lats','Lower back']],['Arms',['Biceps','Triceps','Forearms']],['Core',['Abs','Obliques','Hip flexors']],['Legs',['Glutes','Outer hips','Inner thighs','Quads','Hamstrings','Calves','Shins']]];
 const LEGACY={Chest:['Upper chest','Lower chest'],Shoulders:['Front delts','Side delts','Rear delts'],Back:['Upper back','Lats'],Core:['Abs']};
@@ -2523,12 +2528,12 @@ function renderFoodSheet(){
     body+='<div class="field"><label for="qaC">Carbs (g)</label><input class="inp" id="qaC" inputmode="decimal" value="'+(e.c!=null?e.c:'')+'"></div>';
     body+='<div class="field"><label for="qaF">Fat (g)</label><input class="inp" id="qaF" inputmode="decimal" value="'+(e.f!=null?e.f:'')+'"></div>';
     body+='<div class="field"><label for="qaFi">Fiber (g)</label><input class="inp" id="qaFi" inputmode="decimal" value="'+(e.fi!=null?e.fi:'')+'"></div>';
-    body+='<div class="field wide"><label for="qaK">Calories (auto)</label><input class="inp" id="qaK" value="'+kVal+'" placeholder="Auto from P, C, F" readonly tabindex="-1"></div>';
     if(foodEditSaved)body+='<div class="field wide"><label for="qaG">Serving size (g, optional)</label><input class="inp" id="qaG" inputmode="decimal" value="'+(e.per||e.qty||'')+'" placeholder="Leave blank for 1×"><p class="help">Optional. Enter grams (e.g. 100) to scale portions when logging.</p></div>';
     else if(e.per)body+='<div class="field wide"><label for="qaG">Grams</label><input class="inp" id="qaG" inputmode="decimal" value="'+(e.qty||e.per||100)+'"><p class="help">Values are per '+(e.per||100)+' g. Change grams to scale.</p></div>';
-    else if(!foodEdit)body+='<div class="field wide"><label for="qaG">Grams (optional)</label><input class="inp" id="qaG" inputmode="decimal" value="'+(e.qty||'')+'" placeholder="Optional (e.g. 100)"><p class="help">Optional. If saved to My foods, lets you scale by grams later.</p></div>';
+    else if(!foodEdit)body+='<div class="field wide"><label for="qaG">Serving size in grams (optional)</label><input class="inp" id="qaG" inputmode="decimal" value="'+(e.qty||'')+'" placeholder="e.g. 100"><p class="help">Only needed if you save this food and want to change the grams later.</p></div>';
     if(!editing)body+='<label class="toggle-row qa-save"><span>Save to My foods</span><input type="checkbox" class="sw" id="qaSave"'+(e.save?' checked':'')+'></label>';
     body+='</div>';
+    body+='<div class="kres" aria-live="polite"><span class="kl">Calories<small>adds up from P, C, F</small></span><output id="qaK" class="kn" aria-label="Calories">'+(kVal===''?0:kVal)+'</output></div>';
     body+='<div class="btns" style="margin-top:12px"><button class="btn primary" data-act="'+(foodEditSaved?'foodsave':'foodlog')+'">'+(editing?'Save changes':'Log')+'</button></div>';
   }
   const tabs=[['search','Search'],['mine','My foods'],['quick','Quick add']];
