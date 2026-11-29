@@ -1979,7 +1979,7 @@ window.addEventListener('error',function(ev){
 (function(){
 'use strict';
 try{history.scrollRestoration='manual'}catch(e){}
-const APP_VERSION=104, KG_LB=2.20462, SDK='https://www.gstatic.com/firebasejs/10.14.1/';
+const APP_VERSION=105, KG_LB=2.20462, SDK='https://www.gstatic.com/firebasejs/10.14.1/';
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], ORDER=[1,2,3,4,5,6,0];
 const MGROUPS=[['Upper body',['Neck','Traps','Upper chest','Lower chest','Front delts','Side delts','Rear delts','Upper back','Lats','Lower back']],['Arms',['Biceps','Triceps','Forearms']],['Core',['Abs','Obliques','Hip flexors']],['Legs',['Glutes','Outer hips','Inner thighs','Quads','Hamstrings','Calves','Shins']]];
 const LEGACY={Chest:['Upper chest','Lower chest'],Shoulders:['Front delts','Side delts','Rear delts'],Back:['Upper back','Lats'],Core:['Abs']};
@@ -5262,7 +5262,8 @@ function consumeLaunchHash(){
   if(h==='start'){
     setView('today');
     setTimeout(()=>{const b=$('#startbtn');if(b)b.click()},400);
-  }else if(h==='protein'||h==='food'){
+  }else if(h==='protein'){
+    /* v105: only the #protein launch shortcut opens the Log food sheet. #food is just the Food tab's own address, so a refresh must not open the sheet. */
     setView('food');
     setTimeout(()=>{const b=document.querySelector('[data-act=foodopen]');if(b)b.click()},400);
   }else if(VIEWS.includes(h)){setView(h)}
