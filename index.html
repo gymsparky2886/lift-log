@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Workout</title>
+<title>Lift Log</title>
 <meta name="theme-color" content="#F2F3F0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12151B" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Workout">
+<meta name="apple-mobile-web-app-title" content="Lift Log">
 <script>try{var t=null;try{t=JSON.parse(localStorage.getItem('wt3:theme')||'null')}catch(e){}if(t==null){var p=(JSON.parse(localStorage.getItem('wt3:plan')||'{}')||{}).theme;t=(p==='dark'||p==='light'||p==='auto')?p:'auto';try{localStorage.setItem('wt3:theme',JSON.stringify(t))}catch(e){}}var dk=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme');document.documentElement.style.background=dk?'#12151B':'#F2F3F0'}catch(e){}</script>
-<link rel="manifest" href="manifest.json?v=39">
+<link rel="manifest" href="manifest.json?v=40">
 <link rel="icon" href="icon3-192.png">
 <link rel="apple-touch-icon" href="icon3-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1974,7 +1974,7 @@ window.addEventListener('error',function(ev){
 (function(){
 'use strict';
 try{history.scrollRestoration='manual'}catch(e){}
-const APP_VERSION=101, KG_LB=2.20462, SDK='https://www.gstatic.com/firebasejs/10.14.1/';
+const APP_VERSION=102, KG_LB=2.20462, SDK='https://www.gstatic.com/firebasejs/10.14.1/';
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], ORDER=[1,2,3,4,5,6,0];
 const MGROUPS=[['Upper body',['Neck','Traps','Upper chest','Lower chest','Front delts','Side delts','Rear delts','Upper back','Lats','Lower back']],['Arms',['Biceps','Triceps','Forearms']],['Core',['Abs','Obliques','Hip flexors']],['Legs',['Glutes','Outer hips','Inner thighs','Quads','Hamstrings','Calves','Shins']]];
 const LEGACY={Chest:['Upper chest','Lower chest'],Shoulders:['Front delts','Side delts','Rear delts'],Back:['Upper back','Lats'],Core:['Abs']};
@@ -4530,7 +4530,7 @@ function drawShareV2(d,W,H,opt){
   }
 
   /* ------------ footer ------------ */
-  {const fy=footTop,fh=44,icon=40,mark='Workout',mf='600 24px '+body,mw=tw(mf,mark);let gap=12,fw0=icon+gap+mw;fw0=Math.round(fw0);const fx=CX-fw0/2;
+  {const fy=footTop,fh=44,icon=40,mark='Lift Log',mf='600 24px '+body,mw=tw(mf,mark);let gap=12,fw0=icon+gap+mw;fw0=Math.round(fw0);const fx=CX-fw0/2;
     drawIcon(fx,fy+(fh-icon)/2,icon);g.font=mf;g.fillStyle=C.faint;g.textAlign='left';g.textBaseline='middle';g.fillText(mark,fx+icon+gap,fy+fh/2);
     M.el.footer={x:fx,w:fw0,cx:fx+fw0/2,y:fy,h:fh}}
   function drawIcon(x,y,s){fillRR(x,y,s,s,Math.round(s*0.22),C.ib);strokeRR(x,y,s,s,Math.round(s*0.22),C.ie,1.5);const k=s/72;g.fillStyle='#FFFFFF';
@@ -4985,7 +4985,7 @@ function drawShareCard(d,W,H){
 
   /* ---- footer, fixed from bottom, group centered, icon mid-aligned with type ---- */
   const fy=H-FOOT+24, fh=44, icon=40;
-  const mark='Workout', markFont='600 24px '+body, markW=textW(markFont,mark);
+  const mark='Lift Log', markFont='600 24px '+body, markW=textW(markFont,mark);
   let footGap=12, footW=icon+footGap+markW; if(footW%2){footGap++;footW=icon+footGap+markW}
   const footX=CX-footW/2;
   drawAppIcon(footX,fy+(fh-icon)/2,icon);
