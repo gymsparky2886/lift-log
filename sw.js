@@ -1,7 +1,8 @@
 // Offline cache. Bump the number when you change files, so phones pick up the new version.
 const CACHE='workout-v106';
 const SHELL=['./','index.html','firebase-config.js','manifest.json?v=40','icon3-180.png','icon3-192.png','icon3-512.png','icon3-maskable-512.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)));self.skipWaiting()});
+// Fresh copies on install, so a phone's HTTP cache can't slip an old index.html into the new cache
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING'||(e.data&&e.data.type==='SKIP_WAITING'))self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 const wait=ms=>new Promise((_,rej)=>setTimeout(()=>rej(new Error('slow')),ms));
@@ -37,6 +38,6 @@ self.addEventListener('fetch',e=>{
   }
   if(url.origin!==location.origin)return; // sign-in and database traffic go straight to Firebase
   // App files: newest if the internet answers within 2 seconds, otherwise the saved copy
-  const net=fetch(req).then(r=>{if(r.ok){const cp=r.clone();caches.open(CACHE).then(c=>c.put(req,cp))}return r});
+  const net=fetch(req,{cache:'no-cache'}).then(r=>{if(r.ok){const cp=r.clone();caches.open(CACHE).then(c=>c.put(req,cp))}return r});
   e.respondWith(Promise.race([net,wait(2000)]).catch(()=>caches.match(req).then(h=>h||caches.match('index.html')).then(h=>h||net)));
 });
