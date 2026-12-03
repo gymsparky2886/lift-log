@@ -1171,14 +1171,14 @@ main{position:relative;z-index:1}
 
 /* 16 progress hero + chart */
 .hero{background:var(--pgrad);border-radius:24px;box-shadow:var(--elev2);color:#EEF1F5}
-.hero .lbl{color:#A9B4C6}
+.hero .lbl{color:var(--muted)}
 .hero .top>div>.lbl:first-child{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase}
 .hero .val{font-size:clamp(38px,12vw,54px)}
 .gain{background:linear-gradient(135deg,#FBDA6A,#E3A90A);box-shadow:0 4px 14px rgba(227,169,10,.35)}
 .bars i{background:linear-gradient(180deg,rgba(169,193,245,.30),rgba(169,193,245,.10));border-radius:10px 10px 6px 6px;transform-origin:bottom;transition:height .6s cubic-bezier(.2,.8,.2,1)}
 .bars i.last{background:linear-gradient(180deg,#A9C1F5,#5F86E6)}
 .bars i.best{background:linear-gradient(180deg,#FFE27D,#E3A90A);box-shadow:0 6px 18px rgba(242,194,48,.40)}
-.bars em,.bars span{color:#A9B4C6}
+.bars em,.bars span{color:var(--muted)}
 @media (max-width:599px){.bars div.odd span{visibility:hidden}}
 /* 17 stat tiles */
 .pstat{border-radius:18px;padding:14px 12px;position:relative}
@@ -1960,6 +1960,7 @@ body::before,.hero2::after{display:none !important;background:none !important}
 .exlib .sectog h3{margin:0;font-size:16px;font-weight:700}
 .exlib .excnt{color:var(--muted);font-weight:600}
 .card.sec.exlib.collapsed{padding-top:10px;padding-bottom:10px}
+.card.sec.sec-anim{transition:padding-top .22s cubic-bezier(.2,.8,.2,1),padding-bottom .22s cubic-bezier(.2,.8,.2,1)}
 .exlib .secinner{display:flex;flex-direction:column;gap:10px}
 .exlib .secinner>.exsearch{margin-top:8px}
 .exlib .exnew{margin-top:4px}
@@ -2041,6 +2042,31 @@ body::before,.hero2::after{display:none !important;background:none !important}
   :root:not([data-theme="dark"]) .mrow.f .mn{color:#9A5B00}
   :root:not([data-theme="dark"]) .mrow.fi .mn{color:#1F7A4A}
 }
+/* v107 consistency layer: one radius scale (8 small / 12 controls / 16 cards / 24 sheets / pill), one label style, one grey set, one gap */
+:root{--r-s:8px;--r-m:12px;--r-l:16px}
+.hero,.hero2,.card,.sesscard,.prcard,.restcard,.empty,.askbox,.afnote,.card[data-card],.sesssplit .sessdetail{border-radius:var(--r-l)}
+@media (min-width:900px){.hero2,.focus,.calbox{border-radius:var(--r-l)}}
+.btn,.startbtn,.seg,.foodtabs,.foodq,.flist .fitem,.swaplist .fitem,.foodbox .kres,.expick,.editor,.editor.setedit,.set,.banner,.donebox,.deload,.afwarn,.dnote-show,.bempty,.signin,.pstat,.ring,.datebtn,.dragi.rowi,.ghost,.row,.wstats div,.hero2 .race.fin,.dayfoods,.hm-det,.note,.prow input,.dp,.editbar{border-radius:var(--r-m)}
+.seg button,.foodtabs button,.snum,.trash,.hx,.ract,.sic,.prmed,.mus-sel,.combo-arrow,.afwarn .afx,.pstat::before,.chip{border-radius:var(--r-s)}
+.race:not(.fin){border-radius:999px}
+.arrow{border-radius:var(--r-s)}
+.wk-mo,.wk-mo-c,.wp-top .wk-mo-c,.weekpanel .wp-top .wk-mo-c,.wk>.wk-mo-c{font-weight:600;letter-spacing:normal}
+/* labels: sentence case, 12px, medium, muted, no tracking */
+.rt small,.hero .top>div>.lbl:first-child,.fonline,.mgrp,.wd .mo{text-transform:none;letter-spacing:normal}
+.rt small,.hero .top>div>.lbl:first-child,.fonline,.mgrp,.count small,.pstat span,.wstats span{font-size:12px;font-weight:500;color:var(--muted)}
+.wd .mo{font-size:9.5px;font-weight:600}
+.mgrp{margin:12px 0 4px}
+/* greys: text uses --ink / --muted only; --faint stays for icons and intentionally dimmed states */
+.prow .x,.exrow .nostep{color:var(--muted)}
+/* spacing: one 12px gap between top-level blocks */
+.acc,.tgrid{margin-top:12px}
+@media (min-width:900px){.tgrid,.thisweek{margin-top:12px}}
+/* Today: notes live inside the top card */
+.h2notes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;position:relative;z-index:1;min-width:0}
+.hero2 .h2notes .race{margin-top:0}
+.nudgeln{display:inline-flex;align-items:center;min-height:30px;box-sizing:border-box;padding:6px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--line);color:var(--muted);font-size:13px;font-weight:600;max-width:100%}
+@media (max-width:379px){.nudgeln{border-radius:var(--r-m)}}
+@media (min-width:900px){.hero2 .h2notes{grid-area:c;justify-self:start;margin-top:10px}}
 </style>
 <script src="firebase-config.js"></script>
 </head>
@@ -2071,7 +2097,7 @@ window.addEventListener('error',function(ev){
 (function(){
 'use strict';
 try{history.scrollRestoration='manual'}catch(e){}
-const APP_VERSION=106, KG_LB=2.20462, SDK='https://www.gstatic.com/firebasejs/10.14.1/';
+const APP_VERSION=107, KG_LB=2.20462, SDK='https://www.gstatic.com/firebasejs/10.14.1/';
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], ORDER=[1,2,3,4,5,6,0];
 const MGROUPS=[['Upper body',['Neck','Traps','Upper chest','Lower chest','Front delts','Side delts','Rear delts','Upper back','Lats','Lower back']],['Arms',['Biceps','Triceps','Forearms']],['Core',['Abs','Obliques','Hip flexors']],['Legs',['Glutes','Outer hips','Inner thighs','Quads','Hamstrings','Calves','Shins']]];
 const LEGACY={Chest:['Upper chest','Lower chest'],Shoulders:['Front delts','Side delts','Rear delts'],Back:['Upper back','Lats'],Core:['Abs']};
@@ -2300,7 +2326,7 @@ function neglectedNudge(){
   });
   if(!worst)return '';
   const label=worstDays===1?'1 day':worstDays+' days';
-  return '<div class="card nudgecard"><p>'+esc(worst)+' haven\'t been trained in '+label+'.</p></div>';
+  return '<div class="nudgeln">'+esc(worst)+' haven\'t been trained in '+label+'</div>';
 }
 function ringTile(k,n,g,unit,lab,tail){const R=26,C=2*Math.PI*R,p=g?Math.min(1,n/g):0;
   const tagn=k==='prot'?'button':'div';return '<'+tagn+(k==='prot'?' type="button" data-act="protopen"':'')+' class="ring r-'+k+'" role="progressbar" aria-label="'+lab+'" aria-valuemin="0" aria-valuemax="'+(g||0)+'" aria-valuenow="'+n+'"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="rg-'+k+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="s0"/><stop offset="1" class="s1"/></linearGradient></defs><circle class="trk" cx="32" cy="32" r="'+R+'"/><circle class="val" cx="32" cy="32" r="'+R+'" stroke="url(#rg-'+k+')" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-p)).toFixed(1)+'"/></svg><div class="rt"><b>'+n+(g?'<span>/'+g+(k==='prot'?' g':'')+'</span>':(k==='prot'?'<span> g</span>':''))+'</b><small>'+unit+'</small></div>'+(tail||'')+'</'+tagn+'>'}
@@ -3313,9 +3339,8 @@ function todayHtml(){
   h+='<div class="hero2"><div class="h2l">'+(wide?'<div class="th"><h1 class="big tbig">'+esc(title)+'</h1></div>'+meta:'<div class="th"><h1 class="big tbig">'+esc(title)+'</h1>'+meta+'</div>')+'</div>';
   h+='<div class="weekwrap'+(wpOpen&&!wpAnim?' open':'')+'"><div class="weekpanel">'+weekStrip()+'</div></div>';
   h+=todayRingsHtml(d,st,x,items);
-  h+=raceHtml(d);
+  {const rc=raceHtml(d),ng=isT?neglectedNudge():'';if(rc||ng)h+='<div class="h2notes">'+rc+ng+'</div>'}
   h+='</div>';
-    if(isT)h+=neglectedNudge();
   h+=bn;
   h+=planChangeCard(d);
   if(x&&x.finished){const af=afFor(d,x.started);if(af.kind==='done'&&!af.dismissed)h+='<div class="card afnote'+enterCls(justShow('afnote',true))+'"><b>Your workout was auto-finished after 3 hours of inactivity.</b><div class="btns"><button class="btn primary" data-act="resumewk">Resume</button><button class="btn" data-act="afkeepfin">Keep finished</button></div></div>';h+=doneCard(d,af.kind==='done'&&!af.dismissed)}
