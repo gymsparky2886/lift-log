@@ -2067,6 +2067,67 @@ body::before,.hero2::after{display:none !important;background:none !important}
 .nudgeln{display:inline-flex;align-items:center;min-height:30px;box-sizing:border-box;padding:6px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--line);color:var(--muted);font-size:13px;font-weight:600;max-width:100%}
 @media (max-width:379px){.nudgeln{border-radius:var(--r-m)}}
 @media (min-width:900px){.hero2 .h2notes{grid-area:c;justify-self:start;margin-top:10px}}
+/* v108: food multiplier, combos, tap-to-open food rows with a note. Motion reuses the Settings fold exactly: grid-template-rows 0fr/1fr, .22s cubic-bezier(.2,.8,.2,1), padding eased with it, overflow clipped on an inner box with no padding. */
+.foodtabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.foodtabs button{padding:0 2px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:359px){.foodtabs button{font-size:13px;letter-spacing:-.01em;padding:0 1px}}
+.mult{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:stretch;height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--r-m);background:var(--sunk);overflow:hidden}
+.mult button{background:none;border:0;color:var(--ink);font-size:22px;line-height:1;border-radius:0;padding:0;min-height:0;min-width:0}
+.mult button:disabled{color:var(--muted);opacity:.45}
+.mult button:focus-visible,.mult .multv:focus-visible{outline-offset:-2px}
+.mult .multv{display:block;width:100%;min-width:0;height:100%;box-sizing:border-box;margin:0;padding:0 2px;border:0;border-inline:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:inherit;font-weight:700;font-size:16px;text-align:center;font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none}
+.mult.sm{height:36px;grid-template-columns:36px minmax(0,1fr) 36px;width:116px}
+.mult.sm button{font-size:19px}
+.mult.sm .multv{font-size:14px}
+.foodbox .qa .fhelp{grid-column:1/-1;margin:-2px 0 0}
+.flog b .fx{font-weight:500;color:var(--muted);font-size:13px;margin-left:6px;white-space:nowrap;letter-spacing:0}
+.cparts{grid-column:1/-1;display:flex;flex-direction:column;gap:8px}
+.cplabel{grid-column:1/-1;font-size:13px;color:var(--muted);margin:4px 0 -2px}
+.cphelp{grid-column:1/-1;margin:0}
+.cpart{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 14px;border:1px solid var(--line);background:var(--sunk);border-radius:var(--r-m)}
+.cpart b{display:block;font-size:15px;font-weight:650;line-height:1.3;overflow-wrap:anywhere}
+.cpart small{display:block;margin-top:2px;color:var(--muted);font-size:12px;font-weight:500}
+.cpart .cpm{color:var(--muted);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;min-width:0}
+.cpart .cpx{justify-self:end;width:28px;height:28px;min-height:0;border:0;background:none;color:var(--muted);border-radius:var(--r-s);font-size:15px;padding:0}
+.cpart .mult{justify-self:end}
+.cpart.ro{padding:10px 14px}
+.cpart.ro .cpk{font-weight:650;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.foodbox .qa .cpadd{grid-column:1/-1;min-height:44px;color:var(--ink)}
+.foodbox .qa .cbn{grid-column:1/-1}
+.ctot{flex:0 0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.ctot div{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;background:var(--sunk);border-radius:var(--r-m);min-width:0}
+.ctot b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ctot small{font-size:12px;font-weight:500;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ctot .tp b{color:var(--prot)}
+@media (max-width:359px){.ctot{gap:4px}.ctot div{padding:8px 2px}.ctot b{font-size:16px}.ctot small{font-size:11px}}
+.foodbox .ctl{margin:10px 0 -4px}
+.logcard .flogw{border-bottom:1px solid var(--hair)}
+.logcard .flogw:last-of-type{border-bottom:0}
+.flogw .flog{border-bottom:0}
+.flogw:last-of-type .flog{padding-bottom:2px}
+.flogw.open{padding-bottom:8px}
+.flogw.fx-anim{transition:padding-bottom .22s cubic-bezier(.2,.8,.2,1)}
+.fxf{display:grid;grid-template-rows:0fr;min-width:0}
+.fxf.on{grid-template-rows:1fr}
+.fxf>.fxi{overflow:hidden;min-height:0}
+.flogw.fx-anim .fxf{transition:grid-template-rows .22s cubic-bezier(.2,.8,.2,1)}
+.fxf:not(.on)>.fxi{visibility:hidden}
+.flogw.fx-anim .fxf>.fxi{visibility:visible}
+.fxd{padding:4px 0 2px}
+.fxr{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);padding:0 2px 6px}
+.fxr span{min-width:0;overflow-wrap:anywhere}
+.fxr b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fxd .ctot{margin-top:2px}
+.fxnb .fxi,.fxnf .fxi{padding:0 2px}
+.fxnbtn{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;justify-content:flex-start;text-align:left;min-height:44px;font-weight:600;color:var(--ink)}
+.fxnbtn svg{width:16px;height:16px;flex:0 0 16px;color:var(--muted)}
+.fxnbtn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fxnw{position:relative;margin-top:10px;scroll-margin-bottom:104px}
+.fxnw .fxta{display:block;font:inherit;color:var(--ink);padding-right:44px}
+.fxx{position:absolute;top:50%;right:8px;transform:translateY(-50%);width:28px;height:28px;min-height:0;border:0;background:none;color:var(--muted);border-radius:var(--r-s);font-size:14px;padding:0;display:flex;align-items:center;justify-content:center}
+.fnico{display:inline-block;vertical-align:-2px;margin-left:6px;color:var(--muted)}
+.fnico svg{width:13px;height:13px;display:block}
+@media (prefers-reduced-motion:reduce){.flogw.fx-anim,.flogw.fx-anim .fxf{transition:none!important}}
 </style>
 <script src="firebase-config.js"></script>
 </head>
@@ -2097,7 +2158,7 @@ window.addEventListener('error',function(ev){
 (function(){
 'use strict';
 try{history.scrollRestoration='manual'}catch(e){}
-const APP_VERSION=107, KG_LB=2.20462, SDK='https://www.gstatic.com/firebasejs/10.14.1/';
+const APP_VERSION=108, KG_LB=2.20462, SDK='https://www.gstatic.com/firebasejs/10.14.1/';
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], ORDER=[1,2,3,4,5,6,0];
 const MGROUPS=[['Upper body',['Neck','Traps','Upper chest','Lower chest','Front delts','Side delts','Rear delts','Upper back','Lats','Lower back']],['Arms',['Biceps','Triceps','Forearms']],['Core',['Abs','Obliques','Hip flexors']],['Legs',['Glutes','Outer hips','Inner thighs','Quads','Hamstrings','Calves','Shins']]];
 const LEGACY={Chest:['Upper chest','Lower chest'],Shoulders:['Front delts','Side delts','Rear delts'],Back:['Upper back','Lats'],Core:['Abs']};
@@ -2454,8 +2515,37 @@ function normFood(e){
   const p=r1(num(e.p!=null?e.p:e.g)||0),c=r1(num(e.c)||0),f=r1(num(e.f)||0),fi=r1(num(e.fi)||0);
   const kcalMan=e.kcal!=null&&e.kcal!==''&&!e.kcalAuto;
   const kcal=kcalMan?Math.round(num(e.kcal)||0):autoKcal(p,c,f);
-  return {id:String(e.id||newId()),name:String(e.name||'Other'),g:p,p,c,f,fi,kcal,kcalAuto:!kcalMan,qty:num(e.qty)||null,unit:e.unit||null,foodId:e.foodId||null,per:num(e.per)||null};
+  const o={id:String(e.id||newId()),name:String(e.name||'Other'),g:p,p,c,f,fi,kcal,kcalAuto:!kcalMan,qty:num(e.qty)||null,unit:e.unit||null,foodId:e.foodId||null,per:num(e.per)||null};
+  /* v108: optional extras. Missing means x1, no parts, no note. */
+  const m=num(e.mult);if(m>0&&m!==1)o.mult=m;
+  if(Array.isArray(e.parts)&&e.parts.length)o.parts=e.parts.filter(x=>x&&typeof x==='object').map(normPart);
+  if(typeof e.note==='string'&&e.note.trim())o.note=e.note.slice(0,200);
+  return o;
 }
+/* ===== v108: multiplier helpers ===== */
+function multOf(e){const m=num(e&&e.mult);return m>0?m:1}
+function fmtMult(m){m=num(m)||1;return m===0.5?'½':String(Math.round(m*100)/100)}
+function fmtG(g){return String(Math.round((num(g)||0)*10)/10)}
+function parseMult(v){const s=String(v==null?'':v).replace(/[×xX*\s]/g,'').replace('½','.5');if(!s)return null;if(!/^\d*[.,]?\d*$/.test(s))return null;const n=num(s);return n>0?n:null}
+function clampMult(n){return Math.min(99,Math.max(0.5,Math.round(n*100)/100))}
+function stepMult(m,dir){m=num(m)||1;if(dir>0)return m<1?1:Math.min(99,m+1);return m<=1?0.5:Math.max(0.5,m-1)}
+function normPart(pt){pt=pt||{};const q=num(pt.qty);return {name:String(pt.name||'Food'),p:r1(num(pt.p)||0),c:r1(num(pt.c)||0),f:r1(num(pt.f)||0),fi:r1(num(pt.fi)||0),qty:q>0?q:null,mult:clampMult(multOf(pt)),foodId:pt.foodId?String(pt.foodId):null}}
+/* A combo part keeps the numbers for ONE serving (its grams); the part's own x and the whole combo's x multiply that. Calories always add up from P, C, F like every other entry. */
+function partTot(pt){const m=multOf(pt);return {p:(num(pt.p)||0)*m,c:(num(pt.c)||0)*m,f:(num(pt.f)||0)*m,fi:(num(pt.fi)||0)*m}}
+function comboTotals(parts,mult){
+  const m=num(mult)>0?num(mult):1,t={p:0,c:0,f:0,fi:0};
+  (parts||[]).forEach(pt=>{const x=partTot(pt);t.p+=x.p;t.c+=x.c;t.f+=x.f;t.fi+=x.fi});
+  const p=r1(t.p*m),c=r1(t.c*m),f=r1(t.f*m),fi=r1(t.fi*m);
+  return {p,c,f,fi,kcal:autoKcal(p,c,f)};
+}
+function partKcal(pt,m){const x=partTot(pt),k=num(m)>0?num(m):1;return autoKcal(r1(x.p*k),r1(x.c*k),r1(x.f*k))}
+function partMeta(pt){const x=partTot(pt);return fmtComma(partKcal(pt,1))+' kcal · '+r1(x.p)+'P · '+r1(x.c)+'C · '+r1(x.f)+'F'}
+function partAmt(pt){return (pt.qty?fmtG(pt.qty)+' g':'1 serving')}
+function multHtml(key,m,sm){
+  return '<div class="mult'+(sm?' sm':'')+'" role="group" aria-label="Multiplier"><button type="button" data-act="multstep" data-mk="'+key+'" data-dir="-1" aria-label="Less"'+(m<=0.5?' disabled':'')+'>−</button><input class="multv" data-mk="'+key+'"'+(key==='qa'?' id="qaMv"':'')+' inputmode="decimal" autocomplete="off" enterkeyhint="done" value="× '+fmtMult(m)+'" aria-label="Multiplier"><button type="button" data-act="multstep" data-mk="'+key+'" data-dir="1" aria-label="More"'+(m>=99?' disabled':'')+'>+</button></div>';
+}
+function ctotHtml(t){return '<div class="ctot"><div><b data-k="kcal">'+fmtComma(t.kcal)+'</b><small>kcal</small></div><div class="tp"><b data-k="p">'+t.p+'</b><small>Protein</small></div><div><b data-k="c">'+t.c+'</b><small>Carbs</small></div><div><b data-k="f">'+t.f+'</b><small>Fat</small></div><div><b data-k="fi">'+t.fi+'</b><small>Fiber</small></div></div>'}
+function ctotFill(el,t){if(!el)return;el.querySelectorAll('b[data-k]').forEach(b=>{const k=b.dataset.k;b.textContent=k==='kcal'?fmtComma(t.kcal):t[k]})}
 function migrateNutrition(){
   plan.protein=plan.protein||{goal:null,foods:[]};
   if(!Array.isArray(plan.protein.foods))plan.protein.foods=[];
@@ -2503,6 +2593,7 @@ const FOOD_STAPLES=[
   {id:'st-tuna',name:'Tuna, canned',p:26,c:0,f:1,fi:0,kcal:116,per:100,unit:'g'},
   {id:'st-bread',name:'Bread',p:9,c:49,f:3.2,fi:2.7,kcal:265,per:100,unit:'g'}
 ];
+let comboDraft={name:'',parts:[]},comboPick=null,comboAdding=false;
 let foodDay=null,foodTab='search',foodQ='',foodOnline=[],foodOnlineState='',foodOnlineT=null,foodEdit=null,foodEditSaved=null,foodMineSt=0,foodSwapT=null,foodSwapNow=false,mealArm=null,mealArmT=null,mealArmAnim=false,wkClockT=null,logOpen=false,logPick=null,swapOpen=null,qhOpen=null,barDraft=null,newExOpen=false;
 function foodDayKey(){return foodDay&&foodDay<=today()?foodDay:today()}
 function scaleFood(src,grams){
@@ -2530,11 +2621,13 @@ function foodIsGram(e){
   return !!(e&&num(e.per)>0&&(!e.unit||e.unit==='g'));
 }
 function foodPill(e){
+  if(e&&e.parts)return 'Combo';
   if(foodIsGram(e))return (num(e.per)||100)+' g';
   return '1×';
 }
 function foodCardMeta(e){
   const bits=[];
+  if(e&&e.parts)bits.push(e.parts.length+(e.parts.length===1?' part':' parts'));
   if(foodIsGram(e))bits.push((num(e.per)||100)+' g');
   const k=foodKcalOf(e);
   if(k!=null)bits.push(fmtComma(k)+' kcal');
@@ -2553,6 +2646,74 @@ function foodBarRow(cls,name,n,g,unit){
   const lab=has?(fmtComma(n)+' / '+fmtComma(g)+' '+unit): (fmtComma(n)+' '+unit);
   return '<div class="mrow '+cls+'"><div class="mh"><span class="mn">'+name+'</span><span class="mv">'+lab+'</span></div><div class="mtrack">'+(has?'<i style="width:'+pct+'%"></i>':'')+'</div></div>';
 }
+/* v108: a logged food is one line until tapped. Tapping slides it open (same fold as Settings) to show the amount, every macro and the note. */
+let fxOpen=new Set(),fxNote=new Set(),fxNoteT=null,fxNoteDay=null;
+const ICO_NOTE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>';
+const NOTE_ICO_HTML='<span class="fnico" role="img" aria-label="Has a note">'+ICO_NOTE+'</span>';
+function foodGrams(e){return (e&&num(e.qty)>0&&(!e.unit||e.unit==='g'))?num(e.qty):0}
+function foodSfx(e){
+  const m=multOf(e),g=foodGrams(e);
+  if(e.parts)return '<span class="fx">× '+fmtMult(m)+'</span>';
+  if(!g&&m===1)return '';
+  return '<span class="fx">'+(g?fmtG(g)+' g':'')+(m!==1?(g?' ':'')+'× '+fmtMult(m):'')+'</span>';
+}
+function foodAmtHtml(e){
+  const m=multOf(e),g=foodGrams(e);
+  if(e.parts)return e.parts.map(pt=>'<div class="fxr"><span>'+esc(pt.name)+'</span><b>'+partAmt(pt)+' × '+fmtMult(multOf(pt))+'</b></div>').join('')+(m!==1?'<div class="fxr"><span>Whole combo</span><b>× '+fmtMult(m)+'</b></div>':'');
+  if(g)return '<div class="fxr"><span>Amount</span><b>'+fmtG(g)+' g'+(m!==1?' × '+fmtMult(m)+' = '+fmtG(g*m)+' g':'')+'</b></div>';
+  if(m!==1)return '<div class="fxr"><span>Amount</span><b>× '+fmtMult(m)+'</b></div>';
+  return '';
+}
+function foodRowHtml(e,armed){
+  const id=esc(String(e.id)),open=fxOpen.has(e.id),nopen=open&&fxNote.has(e.id),note=(e.note||'').trim();
+  let h='<div class="flogw'+(open?' open':'')+'" data-fid="'+id+'"><button type="button" class="flog'+(armed?' armed':'')+'" data-act="foodexp" data-id="'+id+'" aria-expanded="'+open+'"><span class="fmain"><b>'+esc(e.name)+foodSfx(e)+(note?NOTE_ICO_HTML:'')+'</b><span class="meta">'+esc(foodMeta(e))+'</span></span><span class="kcal">'+fmtComma(foodKcalOf(e))+' kcal</span>';
+  h+=rowActs({id:e.id,name:e.name,armed:armed,anim:mealArmAnim,edit:'foodedit',arm:'mealarm',del:'mealdel',word:'Remove',kb:true})+'</button>';
+  h+='<div class="fxf fxbody'+(open?' on':'')+'"><div class="fxi"><div class="fxd">'+foodAmtHtml(e)+ctotHtml({kcal:foodKcalOf(e),p:foodP(e),c:foodC(e),f:foodF(e),fi:foodFi(e)});
+  h+='<div class="fxf fxnb'+(nopen?'':' on')+'"><div class="fxi"><button type="button" class="btn fxnbtn" data-act="fnoteopen" data-id="'+id+'">'+ICO_NOTE+'<span>'+(note?esc(note):'Add note')+'</span></button></div></div>';
+  h+='<div class="fxf fxnf'+(nopen?' on':'')+'"><div class="fxi"><div class="fxnw"><input class="inp fxta" data-fnote="'+id+'" maxlength="200" placeholder="Add a note" autocomplete="off" enterkeyhint="done" aria-label="Note for '+esc(e.name)+'" value="'+esc(e.note||'')+'"><button type="button" class="fxx" data-act="fnoteclose" data-id="'+id+'" aria-label="Close note">✕</button></div></div></div>';
+  return h+'</div></div></div></div>';
+}
+function fxWrap(id){return [...document.querySelectorAll('.flogw')].find(w=>w.dataset.fid===String(id))||null}
+function fxAnim(w){if(!wantAnim())return;w.classList.add('fx-anim');clearTimeout(w.__st);w.__st=setTimeout(()=>w.classList.remove('fx-anim'),260)}
+function fxEntry(id){return ((days[foodDayKey()]||{}).protein||[]).find(x=>x&&x.id===id)}
+function fxSync(w,id){
+  const e=fxEntry(id),note=((e&&e.note)||'').trim(),b=w.querySelector('.flog b');if(!b)return;
+  const ic=b.querySelector('.fnico');
+  if(note&&!ic)b.insertAdjacentHTML('beforeend',NOTE_ICO_HTML);else if(!note&&ic)ic.remove();
+  const sp=w.querySelector('.fxnbtn span');if(sp)sp.textContent=note||'Add note';
+}
+function fxSetNote(w,on){const a=w.querySelector('.fxnb'),b=w.querySelector('.fxnf');if(a)a.classList.toggle('on',!on);if(b)b.classList.toggle('on',on)}
+function fxToggle(id){
+  const w=fxWrap(id);if(!w)return;
+  const open=!fxOpen.has(id);open?fxOpen.add(id):fxOpen.delete(id);
+  const f=w.querySelector('.fxta');if(!open&&f&&document.activeElement===f)f.blur();
+  if(!open&&fxNote.has(id)){fxNote.delete(id);fxSave()}
+  w.querySelector('.flog').setAttribute('aria-expanded',String(open));
+  fxAnim(w);w.classList.toggle('open',open);w.querySelector('.fxbody').classList.toggle('on',open);
+  /* the note field resets to the button only after the row has closed, so nothing moves while it folds */
+  if(!open){if(wantAnim())setTimeout(()=>{if(!fxOpen.has(id))fxSetNote(w,false)},260);else fxSetNote(w,false)}
+}
+function fxNoteOpen(id){
+  const w=fxWrap(id);if(!w||!fxOpen.has(id))return;
+  fxNote.add(id);fxAnim(w);fxSetNote(w,true);
+  const ta=w.querySelector('.fxta');
+  /* focus right away (inside the tap, so phones raise the keyboard), then bring the field into view once the fold is done */
+  if(ta){try{ta.focus({preventScroll:true});const n=ta.value.length;ta.setSelectionRange(n,n)}catch(e){}}
+  setTimeout(()=>{if(!fxNote.has(id))return;const f=w.querySelector('.fxnw');if(f&&f.scrollIntoView)f.scrollIntoView({block:'nearest',behavior:smoothOK()?'smooth':'auto'})},wantAnim()?230:0);
+}
+function fxNoteClose(id){
+  const w=fxWrap(id);if(!w)return;
+  fxNote.delete(id);const ta=w.querySelector('.fxta');if(ta&&document.activeElement===ta)ta.blur();
+  fxSave();fxAnim(w);fxSetNote(w,false);fxSync(w,id);
+  const nb=w.querySelector('.fxnbtn');if(nb&&isFine())nb.focus({preventScroll:true});
+}
+function fxNoteInput(t){
+  const id=t.dataset.fnote,e=fxEntry(id);if(!e)return;
+  if(t.value.trim())e.note=t.value.slice(0,200);else delete e.note;
+  const w=t.closest('.flogw');if(w)fxSync(w,id);
+  fxNoteDay=foodDayKey();clearTimeout(fxNoteT);fxNoteT=setTimeout(fxSave,400);
+}
+function fxSave(){if(fxNoteT){clearTimeout(fxNoteT);fxNoteT=null;touchDay(fxNoteDay||foodDayKey())}}
 function foodHtml(){
   const d=foodDayKey();foodDay=d;
   const kcal=dayMacro(d,'kcal'),p=dayMacro(d,'p'),c=dayMacro(d,'c'),f=dayMacro(d,'f'),fi=dayMacro(d,'fi');
@@ -2572,9 +2733,7 @@ function foodHtml(){
   if(!list.length)h+='<p class="help">Nothing logged yet.</p>';
   else list.forEach(e=>{
     const armed=mealArm===e.id;
-    h+='<button class="flog'+(armed?' armed':'')+'" data-act="foodedit" data-id="'+e.id+'"><span class="fmain"><b>'+esc(e.name)+'</b><span class="meta">'+esc(foodMeta(e))+'</span></span><span class="kcal">'+fmtComma(foodKcalOf(e))+' kcal</span>';
-    h+=rowActs({id:e.id,name:e.name,armed:armed,anim:mealArmAnim,edit:'foodedit',arm:'mealarm',del:'mealdel',word:'Remove'});
-    h+='</button>';
+    h+=foodRowHtml(e,armed);
   });
   h+='</div>';
   if(isWide())h+=nutritionWeekCard('food-nutri').h;
@@ -2588,7 +2747,7 @@ const ICO_PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 /* v100: pencil + X (or the small confirm pill) for a food row. Spans with data-act, never nested buttons. The X and the pill share one fixed slot, so nothing moves when the pill appears. */
 function rowActs(o){
   const id=esc(String(o.id)),nm=esc(o.name||''),at=' data-id="'+id+'" data-f="'+id+'"';
-  const pen='<span class="ract" role="button" data-act="'+o.edit+'"'+at+' aria-label="Edit '+nm+'">'+ICO_PEN+'</span>';
+  const pen='<span class="ract" role="button" data-act="'+o.edit+'"'+at+(o.kb?' tabindex="0"':'')+' aria-label="Edit '+nm+'">'+ICO_PEN+'</span>';
   const slot=o.armed
     ?'<span class="rpill'+(o.anim?'':' noanim')+'" role="button" data-act="'+o.del+'"'+at+' aria-label="'+o.word+' '+nm+'">'+o.word+'</span>'
     :'<span class="ract" role="button" data-act="'+o.arm+'"'+at+' aria-label="'+o.word+' '+nm+'">✕</span>';
@@ -2610,12 +2769,92 @@ function saveFoodEdit(){
   foodEditSaved=null;logPick=null;foodTab='mine';
   renderFoodSheet();
 }
+/* ===== v108: combos. A combo is a saved food with parts; it shows in Search and My foods with a Combo pill and logs as one entry. ===== */
+function comboBuildHtml(){
+  const d=comboDraft;let h='<div class="qa"><div class="field wide cbn"><label for="cbName">Combo name</label><input class="inp" id="cbName" value="'+esc(d.name||'')+'" placeholder="e.g. Protein shake" maxlength="60" autocomplete="off"></div><div class="cplabel">Parts</div>';
+  if(!d.parts.length)h+='<p class="help cphelp">Add each food that goes in, like whey and Nutella. Each part gets its own amount and ×.</p>';
+  else{h+='<div class="cparts">';d.parts.forEach((pt,i)=>{h+='<div class="cpart" data-i="'+i+'"><span><b>'+esc(pt.name)+'</b><small>'+partAmt(pt)+'</small></span><button type="button" class="cpx" data-act="cpartx" data-i="'+i+'" aria-label="Remove '+esc(pt.name)+'">✕</button><span class="cpm">'+partMeta(pt)+'</span>'+multHtml('cp'+i,multOf(pt),true)+'</div>'});h+='</div>'}
+  h+='<button type="button" class="btn cpadd" data-act="comboadd">+ Add food</button></div>';
+  h+='<div class="cplabel ctl">Combo total</div>'+ctotHtml(comboTotals(d.parts,1));
+  h+='<div class="btns" style="margin-top:12px"><button class="btn primary" data-act="combosave">'+(d.id?'Save changes':'Save combo')+'</button></div>';
+  return h;
+}
+function comboLogHtml(){
+  const c=comboPick,m=multOf(c);
+  let h='<div class="qa"><div class="field wide cbn"><label for="cbShow">Combo</label><input class="inp" id="cbShow" value="'+esc(c.name)+'" readonly tabindex="-1"></div><div class="cplabel">Parts</div><div class="cparts">';
+  c.parts.forEach((pt,i)=>{h+='<div class="cpart ro" data-i="'+i+'"><span><b>'+esc(pt.name)+'</b><small>'+partAmt(pt)+' × '+fmtMult(multOf(pt))+'</small></span><span class="cpk">'+fmtComma(partKcal(pt,m))+' kcal</span></div>'});
+  h+='</div><div class="field wide"><label for="clMv">Multiplier</label>'+multHtml('cl',m).replace('class="multv"','class="multv" id="clMv"')+'</div></div>';
+  h+=ctotHtml(comboTotals(c.parts,m));
+  h+='<div class="btns" style="margin-top:12px"><button class="btn primary" data-act="combolog">'+(foodEdit?'Save changes':'Log')+'</button></div>';
+  return h;
+}
+function comboRefresh(){
+  const box=document.querySelector('.foodbox');if(!box)return;
+  if(comboPick){const m=multOf(comboPick);box.querySelectorAll('.cpart.ro').forEach(el=>{const pt=comboPick.parts[+el.dataset.i],k=el.querySelector('.cpk');if(pt&&k)k.textContent=fmtComma(partKcal(pt,m))+' kcal'});ctotFill(box.querySelector('.ctot'),comboTotals(comboPick.parts,m));return}
+  box.querySelectorAll('.cpart').forEach(el=>{const pt=comboDraft.parts[+el.dataset.i],k=el.querySelector('.cpm');if(pt&&k)k.textContent=partMeta(pt)});
+  ctotFill(box.querySelector('.ctot'),comboTotals(comboDraft.parts,1));
+}
+function qaKsSync(){
+  const ks=$('#qaKs');if(!ks)return;const m=multOf(logPick),gv=num($('#qaG')&&$('#qaG').value)||0;
+  ks.textContent=(logPick&&num(logPick.per)>0&&m!==1)?fmtG(gv)+' g × '+fmtMult(m)+' = '+fmtG(gv*m)+' g':'adds up from P, C, F';
+}
+function multGet(k){if(k==='qa')return multOf(logPick);if(k==='cl')return multOf(comboPick);if(k.indexOf('cp')===0)return multOf(comboDraft.parts[+k.slice(2)]);return 1}
+function multApply(k,m){
+  m=clampMult(m);
+  if(k==='qa'){if(!logPick||!(num(logPick.per)>0))return;logPick.mult=m;const g=$('#qaG');if(g)onQaInput(g);qaKsSync()}
+  else if(k==='cl'){if(!comboPick)return;comboPick.mult=m;comboRefresh()}
+  else if(k.indexOf('cp')===0){const pt=comboDraft.parts[+k.slice(2)];if(!pt)return;pt.mult=m;comboRefresh()}
+  multSync(k);
+}
+function multSync(k){
+  const m=multGet(k);
+  document.querySelectorAll('.mult [data-mk="'+k+'"]').forEach(el=>{
+    if(el.tagName==='INPUT'){if(document.activeElement!==el)el.value='× '+fmtMult(m)}
+    else el.disabled=(+el.dataset.dir<0)?m<=0.5:m>=99;
+  });
+}
+function multTyped(t){const n=parseMult(t.value);if(n!=null&&n>=0.5&&n<=99)multApply(t.dataset.mk,n)}
+function multCommit(t){const n=parseMult(t.value);if(n!=null)multApply(t.dataset.mk,n);t.value='× '+fmtMult(multGet(t.dataset.mk))}
+document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('multv')){t.value=fmtMult(multGet(t.dataset.mk)).replace('½','0.5');try{t.select()}catch(x){}}});
+document.addEventListener('focusout',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('multv'))multCommit(t);if(t&&t.dataset&&t.dataset.fnote)fxSave()});
+document.addEventListener('keydown',e=>{const t=e.target;if(!t||!t.classList)return;
+  /* v108: the row itself now opens the food, so the pencil is reachable with Tab and opens the edit sheet with Enter or Space, like the row did in v107 */
+  if(t.matches&&t.matches('.flog .ract[tabindex]')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();t.click();return}
+  if(t.classList.contains('multv')&&e.key==='Enter'){e.preventDefault();t.blur();return}
+  if(t.dataset&&t.dataset.fnote&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();e.stopPropagation();fxNoteClose(t.dataset.fnote)}},true);
+function partFromQa(q){
+  const hasG=num(q.qty)>0,m=(logPick&&num(logPick.per)>0)?multOf(logPick):1;
+  let p=q.p,c=q.c,f=q.f,fi=q.fi;
+  if(m!==1){if(logPick.base&&hasG){const s=scaleFood(Object.assign({},logPick.base,{name:q.name}),q.qty);p=s.p;c=s.c;f=s.f;fi=s.fi}else{p=p/m;c=c/m;f=f/m;fi=fi/m}}
+  return normPart({name:q.name,p,c,f,fi,qty:hasG?q.qty:null,mult:m,foodId:logPick&&logPick.foodId});
+}
+function comboReset(){comboDraft={name:'',parts:[]}}
+function comboSave(){
+  const d=comboDraft,n=(($('#cbName')&&$('#cbName').value)||d.name||'').trim();
+  if(!n){toast('Give the combo a name.');const el=$('#cbName');el&&el.focus();return}
+  if(!d.parts.length){toast('Add at least one food.');return}
+  const t=comboTotals(d.parts,1),foods=plan.protein.foods=plan.protein.foods||[];
+  const o=normFood({id:d.id||null,name:n,p:t.p,c:t.c,f:t.f,fi:t.fi,kcal:t.kcal,kcalAuto:true,parts:d.parts.map(normPart)});
+  const i=d.id?foods.findIndex(x=>x.id===d.id):-1;
+  if(i>=0)foods[i]=o;else foods.push(o);
+  savePlan();comboReset();comboAdding=false;foodTab='mine';renderFoodSheet();
+}
+function comboLog(){
+  if(!comboPick||!comboPick.parts.length)return;
+  const m=multOf(comboPick),t=comboTotals(comboPick.parts,m),d=foodDayKey(),x=getDay(d,true);
+  if(!Array.isArray(x.protein))x.protein=[];
+  const entry=normFood({name:comboPick.name,p:t.p,c:t.c,f:t.f,fi:t.fi,kcal:t.kcal,kcalAuto:true,mult:m,parts:comboPick.parts.map(normPart),foodId:comboPick.foodId||null});
+  const i=foodEdit?x.protein.findIndex(e=>e.id===foodEdit):-1;
+  if(i>=0){const old=x.protein[i];entry.id=foodEdit;if(old&&typeof old.note==='string'&&old.note.trim())entry.note=old.note;x.protein[i]=entry}else x.protein.push(entry);
+  touchDay(d);foodEdit=null;comboPick=null;logPick=null;logOpen=false;
+  animOut('#sheetRoot .scrim, .foodbox',()=>{$('#sheetRoot').innerHTML='';render()});
+}
 function renderFoodSheet(){
   if(!logOpen||askState)return;
   const r=$('#sheetRoot');
   const q=(foodQ||'').trim().toLowerCase();
   const saved=(plan.protein.foods||[]);
-  const editing=!!(foodEditSaved||foodEdit);
+  const editing=!!(foodEditSaved||foodEdit||comboDraft.id);
   const stapleHits=FOOD_STAPLES.filter(s=>!q||s.name.toLowerCase().indexOf(q)>=0);
   const savedHits=saved.filter(s=>!q||(s.name||'').toLowerCase().indexOf(q)>=0);
   let body='',searchList='';
@@ -2638,6 +2877,8 @@ function renderFoodSheet(){
   }else if(foodTab==='mine'){
     if(!saved.length)body+='<p class="help">Save a food from Quick add or Search to see it here.</p>';
     else body+='<div class="flist">'+saved.map(s=>foodMineRow(s)).join('')+'</div>';
+  }else if(foodTab==='combo'){
+    body+=(comboPick&&comboPick.parts&&comboPick.parts.length)?comboLogHtml():comboBuildHtml();
   }else{
     const e=logPick||{},kVal=(e.p!=null||e.c!=null||e.f!=null)?autoKcal(e.p||0,e.c||0,e.f||0):(e.kcal!=null?e.kcal:'');
     body+='<div class="qa">';
@@ -2647,18 +2888,19 @@ function renderFoodSheet(){
     body+='<div class="field"><label for="qaF">Fat (g)</label><input class="inp" id="qaF" inputmode="decimal" value="'+(e.f!=null?e.f:'')+'"></div>';
     body+='<div class="field"><label for="qaFi">Fiber (g)</label><input class="inp" id="qaFi" inputmode="decimal" value="'+(e.fi!=null?e.fi:'')+'"></div>';
     if(foodEditSaved)body+='<div class="field wide"><label for="qaG">Serving size (g, optional)</label><input class="inp" id="qaG" inputmode="decimal" value="'+(e.per||e.qty||'')+'" placeholder="Leave blank for 1×"><p class="help">Optional. Enter grams (e.g. 100) to scale portions when logging.</p></div>';
-    else if(e.per)body+='<div class="field wide"><label for="qaG">Grams</label><input class="inp" id="qaG" inputmode="decimal" value="'+(e.qty||e.per||100)+'"><p class="help">Values are per '+(e.per||100)+' g. Change grams to scale.</p></div>';
+    else if(e.per)body+='<div class="field"><label for="qaG">Grams</label><input class="inp" id="qaG" inputmode="decimal" value="'+(e.qty||e.per||100)+'"></div><div class="field"><label for="qaMv">Multiplier</label>'+multHtml('qa',multOf(e))+'</div><p class="help fhelp">Values are per '+(e.per||100)+' g. Change grams or × to scale.</p>';
     else if(!foodEdit)body+='<div class="field wide"><label for="qaG">Serving size in grams (optional)</label><input class="inp" id="qaG" inputmode="decimal" value="'+(e.qty||'')+'" placeholder="e.g. 100"><p class="help">Only needed if you save this food and want to change the grams later.</p></div>';
-    if(!editing)body+='<label class="toggle-row qa-save"><span>Save to My foods</span><input type="checkbox" class="sw" id="qaSave"'+(e.save?' checked':'')+'></label>';
+    if(!editing&&!comboAdding)body+='<label class="toggle-row qa-save"><span>Save to My foods</span><input type="checkbox" class="sw" id="qaSave"'+(e.save?' checked':'')+'></label>';
     body+='</div>';
-    body+='<div class="kres" aria-live="polite"><span class="kl">Calories<small>adds up from P, C, F</small></span><output id="qaK" class="kn" aria-label="Calories">'+(kVal===''?0:kVal)+'</output></div>';
-    body+='<div class="btns" style="margin-top:12px"><button class="btn primary" data-act="'+(foodEditSaved?'foodsave':'foodlog')+'">'+(editing?'Save changes':'Log')+'</button></div>';
+    body+='<div class="kres" aria-live="polite"><span class="kl">Calories<small id="qaKs">'+((e.per&&multOf(e)!==1)?fmtG(num(e.qty)||e.per)+' g × '+fmtMult(multOf(e))+' = '+fmtG((num(e.qty)||e.per)*multOf(e))+' g':'adds up from P, C, F')+'</small></span><output id="qaK" class="kn" aria-label="Calories">'+(kVal===''?0:kVal)+'</output></div>';
+    body+='<div class="btns" style="margin-top:12px"><button class="btn primary" data-act="'+(foodEditSaved?'foodsave':'foodlog')+'">'+(comboAdding?'Add to combo':editing?'Save changes':'Log')+'</button></div>';
   }
-  const tabs=[['search','Search'],['mine','My foods'],['quick','Quick add']];
-  const ftitle=foodEditSaved?'Edit saved food':foodEdit?'Edit entry':'Log food';
-  const h='<div class="grab"></div><div class="ph"><h2 id="ftitle" class="h2d" style="font-size:24px">'+ftitle+'</h2><button class="link" data-act="foodclose">Close</button></div><div class="foodtabs'+(editing?' fthide':'')+'" role="tablist">'+tabs.map(([id,l])=>'<button type="button" role="tab" data-act="foodtab" data-v="'+id+'" aria-selected="'+(foodTab===id)+'">'+l+'</button>').join('')+'</div>'+body;
+  const tabs=[['search','Search'],['mine','My foods'],['quick','Quick add'],['combo','Combo']];
+  const ftitle=foodEditSaved?'Edit saved food':foodEdit?'Edit entry':comboAdding?'Add to combo':(comboDraft.id&&foodTab==='combo')?'Edit combo':'Log food';
+  const hact=comboAdding?'comboaddcancel':'foodclose',hlab=comboAdding?'Cancel':'Close';
+  const h='<div class="grab"></div><div class="ph"><h2 id="ftitle" class="h2d" style="font-size:24px">'+ftitle+'</h2><button class="link" data-act="'+hact+'">'+hlab+'</button></div><div class="foodtabs'+(editing?' fthide':'')+'" role="tablist">'+tabs.map(([id,l])=>'<button type="button" role="tab" data-act="foodtab" data-v="'+id+'" aria-selected="'+(foodTab===id)+'">'+l+'</button>').join('')+'</div>'+body;
   /* The sheet is built once. After that only the part that changed is swapped, so the sheet never re-animates, never resizes, and the search box keeps focus and the keyboard. */
-  const sig=foodTab+'|'+(foodTab==='quick'?JSON.stringify(logPick||{})+'|'+(foodEdit||'')+'|'+(foodEditSaved||''):foodTab==='mine'?(foodArm||'')+'|'+hashStr(JSON.stringify(saved)):'');
+  const sig=foodTab+'|'+(comboAdding?'A|':'')+(foodTab==='combo'?JSON.stringify(comboDraft)+'|'+JSON.stringify(comboPick||{})+'|'+(foodEdit||''):foodTab==='quick'?JSON.stringify(logPick||{})+'|'+(foodEdit||'')+'|'+(foodEditSaved||''):foodTab==='mine'?(foodArm||'')+'|'+hashStr(JSON.stringify(saved)):'');
   const live=r.querySelector('.foodbox.fixh');
   if(live){
     const wasEdit=live.dataset.edit==='1',modeChange=wasEdit!==editing&&live.dataset.sig!==sig;
@@ -2675,6 +2917,7 @@ function renderFoodSheet(){
     live.querySelectorAll('.foodtabs button').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.v===foodTab)));
     const ftl=live.querySelector('#ftitle');if(ftl&&ftl.textContent!==ftitle){ftl.textContent=ftitle;if(modeChange&&wantAnim()){ftl.classList.remove('fbody-in');void ftl.offsetWidth;ftl.classList.add('fbody-in')}}
     const ftb=live.querySelector('.foodtabs');if(ftb)ftb.classList.toggle('fthide',editing);
+    const hl=live.querySelector('.ph .link');if(hl&&hl.dataset.act!==hact){hl.dataset.act=hact;hl.textContent=hlab}
     const fl=live.querySelector('.flist'),inp=live.querySelector('#foodq');
     if(foodTab==='search'&&live.dataset.tab==='search'&&fl&&inp){
       const qChanged=live.dataset.q!==q;fl.innerHTML=searchList;if(qChanged)fl.scrollTop=0;live.dataset.q=q;foodListAt=Date.now();
@@ -3922,24 +4165,29 @@ function readQa(){
 /* v101: the food's own per-serving numbers are kept in logPick.base and never overwritten, so every grams change scales cleanly from the baseline. */
 function withBase(lp){
   if(!lp||!(num(lp.per)>0))return lp;
-  const per=num(lp.per),g=num(lp.qty)>0?num(lp.qty):per,k=per/g;
+  const per=num(lp.per),g=(num(lp.qty)>0?num(lp.qty):per)*multOf(lp),k=per/g;
   lp.base={p:r1((lp.p||0)*k),c:r1((lp.c||0)*k),f:r1((lp.f||0)*k),fi:r1((lp.fi||0)*k),kcal:autoKcal(r1((lp.p||0)*k),r1((lp.c||0)*k),r1((lp.f||0)*k)),per};
   return lp;
 }
 function onQaInput(t){
+  if(t&&t.classList&&t.classList.contains('multv')){multTyped(t);return}
+  if(t&&t.dataset&&t.dataset.fnote){fxNoteInput(t);return}
+  if(t&&t.id==='cbName'){comboDraft.name=t.value;return}
   if(!t||!t.id||t.id.indexOf('qa')!==0)return;
   /* When logging or editing a portion-scaled food (not editing a saved food's baseline), changing Grams scales P, C, F, Fiber, and Calories. */
   if(t.id==='qaG'&&!foodEditSaved&&logPick&&logPick.per){
     if(!logPick.base)withBase(logPick);
     const gv=num(t.value);
     if(!logPick.base)return;
-    const scaled=(!(gv>0))?{p:0,c:0,f:0,fi:0,kcal:0}:scaleFood(Object.assign({},logPick.base,{name:logPick.name,id:logPick.foodId}),gv);
+    const mm=multOf(logPick);
+    const scaled=(!(gv>0))?{p:0,c:0,f:0,fi:0,kcal:0}:scaleFood(Object.assign({},logPick.base,{name:logPick.name,id:logPick.foodId}),gv*mm);
     const kVal=autoKcal(scaled.p,scaled.c,scaled.f);
     logPick=Object.assign({},logPick,{p:scaled.p,c:scaled.c,f:scaled.f,fi:scaled.fi,kcal:kVal,kcalAuto:true,qty:gv,save:!!($('#qaSave')&&$('#qaSave').checked),per:logPick.per});
     ['qaP','qaC','qaF','qaFi','qaK'].forEach(id=>{const el=$('#'+id);if(!el)return;if(id==='qaP')el.value=logPick.p;if(id==='qaC')el.value=logPick.c;if(id==='qaF')el.value=logPick.f;if(id==='qaFi')el.value=logPick.fi;if(id==='qaK')el.value=kVal});
+    qaKsSync();
     return;
   }
-  const rebase=()=>{if(!logPick||!logPick.base||foodEditSaved)return;const gv=num($('#qaG')&&$('#qaG').value);if(!(gv>0))return;const k=logPick.base.per/gv;const b=logPick.base,v=id=>num($('#'+id)&&$('#'+id).value)||0;b.p=r1(v('qaP')*k);b.c=r1(v('qaC')*k);b.f=r1(v('qaF')*k);b.fi=r1(v('qaFi')*k);b.kcal=autoKcal(b.p,b.c,b.f)};
+  const rebase=()=>{if(!logPick||!logPick.base||foodEditSaved)return;const gv=num($('#qaG')&&$('#qaG').value);if(!(gv>0))return;const k=logPick.base.per/(gv*multOf(logPick));const b=logPick.base,v=id=>num($('#'+id)&&$('#'+id).value)||0;b.p=r1(v('qaP')*k);b.c=r1(v('qaC')*k);b.f=r1(v('qaF')*k);b.fi=r1(v('qaFi')*k);b.kcal=autoKcal(b.p,b.c,b.f)};
   if(t.id==='qaFi'){rebase();return}
   if(t.id==='qaP'||t.id==='qaC'||t.id==='qaF'){
     const p=num($('#qaP')&&$('#qaP').value)||0,c=num($('#qaC')&&$('#qaC').value)||0,f=num($('#qaF')&&$('#qaF').value)||0;
@@ -3950,7 +4198,14 @@ function onQaInput(t){
 }
 function pickFoodSrc(b){
   const src=b.dataset.src;
-  if(src==='saved'){const f=(plan.protein.foods||[]).find(x=>x.id===b.dataset.id);if(!f)return;logPick=Object.assign({},normFood(f),{per:f.per||null,qty:f.qty||f.per||null,save:false,kcalAuto:f.kcalAuto!==false})}
+  if(src==='saved'){const f=(plan.protein.foods||[]).find(x=>x.id===b.dataset.id);if(!f)return;
+    if(f.parts&&f.parts.length){
+      if(comboAdding){toast('Pick a single food. A combo can’t go inside another combo.');return}
+      {const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select'))a.blur()}
+      comboPick={foodId:f.id,name:f.name,parts:f.parts.map(normPart),mult:1};logPick=null;foodTab='combo';foodEdit=null;foodEditSaved=null;renderFoodSheet();
+      if(isFine())setTimeout(()=>{const lb=document.querySelector('.foodbox [data-act=combolog]');lb&&lb.focus({preventScroll:true})},30);
+      return}
+    logPick=Object.assign({},normFood(f),{per:f.per||null,qty:f.qty||f.per||null,save:false,kcalAuto:f.kcalAuto!==false})}
   else if(src==='staple'){const f=FOOD_STAPLES.find(x=>x.id===b.dataset.id);if(!f)return;logPick=Object.assign({},scaleFood(f,100),{per:100,qty:100,save:false,kcalAuto:true})}
   else if(src==='off'){const f=foodOnline[+b.dataset.i];if(!f)return;logPick=Object.assign({},scaleFood(f,100),{per:100,qty:100,save:false,kcalAuto:f.kcal==null})}
   else return;
@@ -3965,20 +4220,27 @@ function logFoodEntry(){
   if(!q.name){toast('Give the food a name.');return}
   if(logPick&&num(logPick.per)>0&&!(num(q.qty)>0)){toast('Enter the grams.');const g=$('#qaG');g&&g.focus();return}
   if(!foodHas(q)){toast('Add calories or a macro.');return}
+  if(comboAdding){
+    comboDraft.parts.push(partFromQa(q));comboAdding=false;logPick=null;foodTab='combo';foodQ='';
+    {const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select'))a.blur()}
+    renderFoodSheet();return}
+  const lm=(logPick&&num(logPick.per)>0)?multOf(logPick):1;
   const d=foodDayKey();
   const x=getDay(d,true);
   if(!Array.isArray(x.protein))x.protein=[];
   const hasG=q.qty!=null&&q.qty>0;
-  const entry=normFood({name:q.name,p:q.p,c:q.c,f:q.f,fi:q.fi,kcal:autoKcal(q.p,q.c,q.f),kcalAuto:true,qty:hasG?q.qty:null,unit:hasG?'g':null,foodId:logPick&&logPick.foodId,per:(logPick&&logPick.per)||null});
+  const entry=normFood({name:q.name,p:q.p,c:q.c,f:q.f,fi:q.fi,kcal:autoKcal(q.p,q.c,q.f),kcalAuto:true,qty:hasG?q.qty:null,unit:hasG?'g':null,foodId:logPick&&logPick.foodId,per:(logPick&&logPick.per)||null,mult:lm!==1?lm:null});
   if(foodEdit){
     const i=x.protein.findIndex(e=>e.id===foodEdit);
-    if(i>=0){entry.id=foodEdit;x.protein[i]=entry}
+    if(i>=0){const old=x.protein[i];entry.id=foodEdit;if(old&&typeof old.note==='string'&&old.note.trim())entry.note=old.note;x.protein[i]=entry}
     else x.protein.push(entry);
   }else x.protein.push(entry);
   if(q.save){
     plan.protein.foods=plan.protein.foods||[];
     const exist=plan.protein.foods.find(f=>f.name.toLowerCase()===q.name.toLowerCase());
     const perVal=hasG?q.qty:null;
+    /* v108: with a multiplier, My foods keeps one serving (the grams), not grams x N */
+    if(lm!==1){if(logPick.base&&hasG){const s=scaleFood(Object.assign({},logPick.base,{name:q.name}),q.qty);q.p=s.p;q.c=s.c;q.f=s.f;q.fi=s.fi}else{q.p=r1(q.p/lm);q.c=r1(q.c/lm);q.f=r1(q.f/lm);q.fi=r1(q.fi/lm)}}
     const saved=normFood({name:q.name,p:q.p,c:q.c,f:q.f,fi:q.fi,kcal:autoKcal(q.p,q.c,q.f),kcalAuto:true,qty:perVal,unit:perVal?'g':null,per:perVal});
     if(exist)Object.assign(exist,saved,{id:exist.id});
     else plan.protein.foods.push(saved);
@@ -4061,19 +4323,31 @@ function act(a,b){
   switch(a){
 
     case 'noop':return;
-    case 'foodopen':foodSeq++;clearTimeout(foodOnlineT);logOpen=true;qhOpen=null;swapOpen=null;foodTab='search';foodQ='';foodOnline=[];foodOnlineState='';foodEdit=null;foodEditSaved=null;clearTimeout(foodArmT);foodArm=null;logPick=null;render();renderFoodSheet();return;
-    case 'foodclose':foodSeq++;clearTimeout(foodOnlineT);logOpen=false;foodEdit=null;foodEditSaved=null;clearTimeout(foodArmT);foodArm=null;logPick=null;animOut('#sheetRoot .scrim, .foodbox',()=>{$('#sheetRoot').innerHTML='';render()});return;
+    case 'foodexp':fxToggle(b.dataset.id);return;
+    case 'fnoteopen':fxNoteOpen(b.dataset.id);return;
+    case 'fnoteclose':fxNoteClose(b.dataset.id);return;
+    case 'multstep':{const k=b.dataset.mk||'';multApply(k,stepMult(multGet(k),+b.dataset.dir||1));return}
+    case 'comboadd':comboAdding=true;comboPick=null;logPick=null;foodQ='';foodOnline=[];foodOnlineState='';foodSeq++;clearTimeout(foodOnlineT);foodTab='search';renderFoodSheet();return;
+    case 'comboaddcancel':comboAdding=false;logPick=null;foodSeq++;clearTimeout(foodOnlineT);foodTab='combo';renderFoodSheet();return;
+    case 'cpartx':comboDraft.parts.splice(+b.dataset.i,1);renderFoodSheet();return;
+    case 'combosave':comboSave();return;
+    case 'combolog':comboLog();return;
+    case 'foodopen':comboPick=null;comboAdding=false;if(comboDraft.id)comboReset();foodSeq++;clearTimeout(foodOnlineT);logOpen=true;qhOpen=null;swapOpen=null;foodTab='search';foodQ='';foodOnline=[];foodOnlineState='';foodEdit=null;foodEditSaved=null;clearTimeout(foodArmT);foodArm=null;logPick=null;render();renderFoodSheet();return;
+    case 'foodclose':comboPick=null;comboAdding=false;if(comboDraft.id)comboReset();foodSeq++;clearTimeout(foodOnlineT);logOpen=false;foodEdit=null;foodEditSaved=null;clearTimeout(foodArmT);foodArm=null;logPick=null;animOut('#sheetRoot .scrim, .foodbox',()=>{$('#sheetRoot').innerHTML='';render()});return;
     case 'foodretry':{if(!logOpen||!(foodQ||'').trim())return;clearTimeout(foodOnlineT);foodSeq++;foodOnlineState='load';renderFoodSheet();fetchOffFoods();return}
-    case 'foodtab':foodTab=b.dataset.v||'search';if(foodTab!=='quick'){if(!foodEdit)logPick=null}renderFoodSheet();return;
+    case 'foodtab':foodTab=b.dataset.v||'search';if(foodTab!=='quick'){if(!foodEdit)logPick=null}if(foodTab==='combo'){comboAdding=false;comboPick=null}else if(!foodEdit)comboPick=null;renderFoodSheet();return;
     case 'foodprev':foodDay=ymd(addDays(parse(foodDayKey()),-1));render();return;
     case 'foodnext':{const n=ymd(addDays(parse(foodDayKey()),1));if(n<=today()){foodDay=n;render()}return}
     case 'foodpick':if(Date.now()-foodListAt<200)return;pickFoodSrc(b);return;
     case 'foodlog':logFoodEntry();return;
     case 'foodsave':saveFoodEdit();return;
-    case 'foodsedit':{const f=(plan.protein.foods||[]).find(x=>x.id===b.dataset.id);if(!f)return;const fl=$('.foodbox .flist');foodMineSt=fl?fl.scrollTop:0;clearTimeout(foodArmT);foodArm=null;foodEdit=null;foodEditSaved=f.id;logPick=Object.assign({},normFood(f),{per:f.per||null,qty:f.qty||f.per||null,save:false,kcalAuto:true});foodTab='quick';renderFoodSheet();return}
-    case 'foodedit':{const id=b.dataset.id,d=foodDayKey(),e=(days[d]&&days[d].protein||[]).find(x=>x.id===id);if(!e)return;foodEdit=id;foodEditSaved=null;const per0=e.per||(e.qty>0?e.qty:null);logPick=withBase(Object.assign({},e,{per:per0,kcalAuto:true,save:false}));logOpen=true;foodTab='quick';render();renderFoodSheet();return}
+    case 'foodsedit':{const f=(plan.protein.foods||[]).find(x=>x.id===b.dataset.id);if(!f)return;const fl=$('.foodbox .flist');foodMineSt=fl?fl.scrollTop:0;clearTimeout(foodArmT);foodArm=null;
+      if(f.parts&&f.parts.length){foodEdit=null;foodEditSaved=null;logPick=null;comboPick=null;comboAdding=false;comboDraft={id:f.id,name:f.name,parts:f.parts.map(normPart)};foodTab='combo';renderFoodSheet();return}foodEdit=null;foodEditSaved=f.id;logPick=Object.assign({},normFood(f),{per:f.per||null,qty:f.qty||f.per||null,save:false,kcalAuto:true});foodTab='quick';renderFoodSheet();return}
+    case 'foodedit':{const id=b.dataset.id,d=foodDayKey(),e=(days[d]&&days[d].protein||[]).find(x=>x.id===id);if(!e)return;fxSave();comboAdding=false;if(comboDraft.id)comboReset();
+      if(Array.isArray(e.parts)&&e.parts.length){foodEdit=id;foodEditSaved=null;logPick=null;comboPick={foodId:e.foodId||null,name:e.name,parts:e.parts.map(normPart),mult:multOf(e)};logOpen=true;foodTab='combo';render();renderFoodSheet();return}
+      comboPick=null;foodEdit=id;foodEditSaved=null;const per0=e.per||(e.qty>0?e.qty:null);logPick=withBase(Object.assign({},e,{per:per0,kcalAuto:true,save:false}));logOpen=true;foodTab='quick';render();renderFoodSheet();return}
     case 'mealarm':{const id=b.dataset.id;if(mealArm===id)return;mealArm=id;mealArmAnim=true;render();mealArmAnim=false;clearTimeout(mealArmT);mealArmT=setTimeout(()=>{armRevert('.flog .rpill',()=>{if(mealArm===id){mealArm=null;render()}})},3000);return}
-    case 'mealdel':{const d=foodDayKey(),x=days[d];if(!x||!x.protein)return;x.protein=x.protein.filter(e=>e.id!==b.dataset.id);clearTimeout(mealArmT);mealArm=null;touchDay(d);break}
+    case 'mealdel':{const d=foodDayKey(),x=days[d];if(!x||!x.protein)return;x.protein=x.protein.filter(e=>e.id!==b.dataset.id);fxOpen.delete(b.dataset.id);fxNote.delete(b.dataset.id);clearTimeout(mealArmT);mealArm=null;touchDay(d);break}
     case 'swapex':swapOpen=id;moreOpen=null;render();renderSwapSheet();return;
     case 'swapclose':swapOpen=null;animOut('#sheetRoot .scrim, .foodbox',()=>{$('#sheetRoot').innerHTML='';render()});return;
     case 'swapto':applySwap(b.dataset.ex,b.dataset.to,viewKey);animOut('#sheetRoot .scrim, .foodbox',()=>{$('#sheetRoot').innerHTML='';render()});return;
@@ -4205,7 +4479,7 @@ function act(a,b){
     case 'protdel':{clearTimeout(protArmT);protArm=null;const x=getDay(viewKey,true),k=x.protein.findIndex(e=>e.id===b.dataset.id);if(k>-1)x.protein.splice(k,1);touchDay(viewKey,true);protKeepInputs=true;render();return}
     case 'foodadd':{const n=($('#nfName').value||'').trim(),g=num($('#nfG').value);if(!n||!(g>0)){toast('Type a food name and its grams of protein.');return}plan.protein.foods.push({id:newId(),name:n,g:r1(g)});savePlan();break}
     case 'foodarm':{if(!logOpen)return;const id=b.dataset.f;if(foodArm===id)return;foodArm=id;foodArmAnim=true;renderFoodSheet();foodArmAnim=false;clearTimeout(foodArmT);foodArmT=setTimeout(()=>{armRevert('.fmine.armed .rpill',()=>{if(foodArm===id){foodArm=null;renderFoodSheet()}})},3000);return}
-    case 'fooddel':{clearTimeout(foodArmT);foodArm=null;foodArmAnim=false;plan.protein.foods=(plan.protein.foods||[]).filter(f=>f.id!==b.dataset.f);savePlan();if(logOpen)renderFoodSheet();break}
+    case 'fooddel':{clearTimeout(foodArmT);foodArm=null;foodArmAnim=false;plan.protein.foods=(plan.protein.foods||[]).filter(f=>f.id!==b.dataset.f);if(comboDraft.id===b.dataset.f)comboReset();savePlan();if(logOpen)renderFoodSheet();break}
     case 'deload':{const t0=today();plan.deload[id]={from:t0,until:ymd(addDays(parse(t0),6))};savePlan();break}
     case 'enddeload':delete plan.deload[id];savePlan();break;
     case 'snooze':plan.snooze[id]=ymd(addDays(parse(today()),7));savePlan();break;
