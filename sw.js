@@ -1,5 +1,5 @@
 // Offline cache. Bump the number when you change files, so phones pick up the new version.
-const CACHE='workout-v108';
+const CACHE='workout-v109';
 const SHELL=['./','index.html','firebase-config.js','manifest.json?v=40','icon3-180.png','icon3-192.png','icon3-512.png','icon3-maskable-512.png'];
 // Fresh copies on install, so a phone's HTTP cache can't slip an old index.html into the new cache
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
